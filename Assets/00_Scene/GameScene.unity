@@ -308,7 +308,10 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 8331562904760452591, guid: 5e68cec84a4184bc8be17f2a1583fea6, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1598106597}
   m_SourcePrefab: {fileID: 100100000, guid: 5e68cec84a4184bc8be17f2a1583fea6, type: 3}
 --- !u!1001 &417271021
 PrefabInstance:
@@ -1476,11 +1479,29 @@ AudioSource:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+--- !u!1 &1598106593 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8331562904760452591, guid: 5e68cec84a4184bc8be17f2a1583fea6, type: 3}
+  m_PrefabInstance: {fileID: 387783400}
+  m_PrefabAsset: {fileID: 0}
 --- !u!4 &1598106594 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 8889143903613154125, guid: 5e68cec84a4184bc8be17f2a1583fea6, type: 3}
   m_PrefabInstance: {fileID: 387783400}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &1598106597
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1598106593}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: df11925a2d7fc7c489e87cd8a19b5a8c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AutoClicker
+  _interval: 1
 --- !u!4 &1729637568 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 6945589232636086494, guid: 9539795816b9b4efe9b930e8028dd1d9, type: 3}
