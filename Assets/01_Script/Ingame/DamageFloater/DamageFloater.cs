@@ -1,8 +1,9 @@
 using DG.Tweening;
 using TMPro;
 using UnityEngine;
+using UnityEngine.Pool;
 
-// 클릭 지점에 대미지 숫자를 띄워 올리고 흐리게 지운 뒤 스스로 사라지는 플로터.
+// 클릭 지점에 대미지 숫자를 띄워 올리고 흐리게 지운 뒤 풀로 돌아가는(풀이 없으면 지워지는) 플로터.
 public class DamageFloater : MonoBehaviour
 {
     [Header("참조")]
@@ -22,6 +23,13 @@ public class DamageFloater : MonoBehaviour
     [SerializeField] private float _fadeDelay = 0.4f;
 
     private Sequence _sequence;
+    private IObjectPool<DamageFloater> _pool;
+
+    public void SetPool(IObjectPool<DamageFloater> pool)
+    {
+        // 연출이 끝나면 돌아갈 풀을 기억한다.
+        _pool = pool;
+    }
 
     public void Show(ClickInfo clickInfo)
     {
@@ -49,8 +57,24 @@ public class DamageFloater : MonoBehaviour
         _sequence.Insert(0f, transform.DOMoveY(clickInfo.HitPosition.y + _riseDistance, _riseDuration).SetEase(Ease.Linear));
         _sequence.Insert(_fadeDelay, DOTween.ToAlpha(() => _damageText.color, value => _damageText.color = value, 0f, fadeDuration));
 
-        // 연출이 끝나면 오브젝트를 지운다.
-        _sequence.OnComplete(() => Destroy(gameObject));
+        // 연출이 끝나면 풀로 돌아간다.
+        _sequence.OnComplete(Finish);
+    }
+
+    private void Finish()
+    {
+        // 끝난 Sequence를 비운다.
+        _sequence = null;
+
+        // 풀에서 나왔으면 풀로 돌려보내고, 아니면 오브젝트를 지운다.
+        if (_pool != null)
+        {
+            _pool.Release(this);
+        }
+        else
+        {
+            Destroy(gameObject);
+        }
     }
 
     private void OnDestroy()
