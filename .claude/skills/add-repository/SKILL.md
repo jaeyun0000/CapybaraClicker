@@ -8,16 +8,16 @@ description: 이 프로젝트에서 값을 PlayerPrefs에 저장하는 저장소
 ## 먼저 읽을 것
 
 - CLAUDE.md
-- Assets/01_Script/Outgame/Currency/Domain/ICurrencyRepository.cs
-- Assets/01_Script/Outgame/Currency/Repository/PlayerPrefsCurrencyRepository.cs
-- Assets/01_Script/Outgame/Currency/Manager/CurrencyManager.cs
+- Assets/01_Script/Outgame/Currency/4.Domain/ICurrencyRepository.cs
+- Assets/01_Script/Outgame/Currency/4.Repository/PlayerPrefsCurrencyRepository.cs
+- Assets/01_Script/Outgame/Currency/3.Manager/CurrencyManager.cs
 
 ## 작업 순서
 
 1. 저장할 값과, 그 값을 들고 있는 Manager를 확인한다.
 2. 약속(`I<이름>Repository`)의 메서드와 매개변수를 먼저 보고하고 승인을 받는다. 승인 전에는 파일을 만들지 않는다.
 3. 약속에 PlayerPrefs나 키 같은 저장 방법이 들어가야 하는 요청이면 만들지 말고 멈춰서 이유를 보고한다.
-4. 승인 뒤 약속은 그 기능 폴더의 `Domain`에, PlayerPrefs 구현(`PlayerPrefs<이름>Repository`)은 `Repository`에 만든다.
+4. 승인 뒤 약속은 그 기능 폴더의 `4.Domain`에, PlayerPrefs 구현(`PlayerPrefs<이름>Repository`)은 `5.Repository`에 만든다.
 5. Manager에 연결하라는 요청이 있으면, 약속 타입의 필드로 들고 구현 클래스 이름은 그 필드를 만드는 한 줄에만 쓴다. 요청이 없으면 Manager를 고치지 않는다.
 6. 다시 컴파일해 Unity Console에 오류가 없는지 확인한다. CLAUDE.md의 `dotnet format` 검사도 통과시킨다.
 7. 만든 파일과, Play Mode에서 껐다 켜며 확인할 것을 보고한다.

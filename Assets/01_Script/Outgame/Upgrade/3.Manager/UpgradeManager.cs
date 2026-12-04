@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-// 업그레이드 기획 테이블과 저장된 레벨로 종류마다 Upgrade를 만들어 들고, 레벨이 오르면 저장하고 이벤트로 알리는 매니저.
+// 업그레이드 기획 테이블과 저장된 레벨로 종류마다 Upgrade를 만들어 들고, 레벨이 오르면 저장하고 이벤트로 알리며, 산 업그레이드로 파워를 계산하는 매니저.
 public class UpgradeManager : SingletonBehaviour<UpgradeManager>
 {
     [SerializeField] private UpgradeSpecTableSO _specTable;
@@ -11,7 +11,7 @@ public class UpgradeManager : SingletonBehaviour<UpgradeManager>
 
     private IUpgradeRepository _repository;
 
-    public event Action<Upgrade> OnUpgradeChanged;
+    public event Action<IReadOnlyUpgrade> OnUpgradeChanged;
 
     protected override void OnAwake()
     {
@@ -64,16 +64,28 @@ public class UpgradeManager : SingletonBehaviour<UpgradeManager>
         }
     }
 
-    public Upgrade Get(UpgradeType type)
+    // 클릭 파워 = (1 + 귤 간식 효과) × (1 + 온천 힐링 효과 / 100) × (1 + 황금 카피바라 효과 / 100)
+    public double ClickPower =>
+        (1 + _upgrades[UpgradeType.ClickFlat].Effect)
+        * (1 + _upgrades[UpgradeType.ClickPercent].Effect / 100)
+        * (1 + _upgrades[UpgradeType.AllPercent].Effect / 100);
+
+    // 자동 파워 = (1 + 오리 친구 효과) × (1 + 카피바라 모자 효과 / 100) × (1 + 황금 카피바라 효과 / 100)
+    public double AutoPower =>
+        (1 + _upgrades[UpgradeType.AutoFlat].Effect)
+        * (1 + _upgrades[UpgradeType.AutoPercent].Effect / 100)
+        * (1 + _upgrades[UpgradeType.AllPercent].Effect / 100);
+
+    public IReadOnlyUpgrade Get(UpgradeType type)
     {
-        // 종류로 Upgrade를 찾아 돌려준다.
+        // 종류로 업그레이드를 찾아 읽기 전용으로 돌려준다.
         return _upgrades[type];
     }
 
     public bool TryLevelUp(UpgradeType type)
     {
-        // 레벨을 올리지 못했으면(최대 레벨) 알리지 않는다.
-        Upgrade upgrade = Get(type);
+        // 레벨을 올리지 못했으면(최대 레벨) 알리지 않는다. 레벨을 올리는 곳은 여기 한 곳이다.
+        Upgrade upgrade = _upgrades[type];
         if (!upgrade.TryLevelUp())
         {
             return false;
