@@ -86,3 +86,6 @@ crashlytics-build.properties
 !Tools/Lint/Lint.csproj
 Tools/Lint/bin/
 Tools/Lint/obj/
+
+# Archify가 만드는 구조 그림
+.archify/

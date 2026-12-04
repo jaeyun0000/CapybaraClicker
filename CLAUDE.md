@@ -75,8 +75,14 @@ Unity에서 더 지키는 것:
 - 코드에 한국어 주석을 단다. 클래스 위에 무엇을 하는 클래스인지 한 줄, 메서드 안에는 단계마다 한 줄을 적는다.
 - 매니저는 UI를 모른다. 매니저는 데이터가 바뀌면 `event Action`으로 알리기만 하고, UI가 그 이벤트를 구독해서 스스로 갱신한다.
 - 함수는 재사용할 때만 나눈다. 재사용하지 않는 코드는 과도하게 추상화하지 않는다. 분리가 필요해도 1~2단계(호출 깊이)까지만 한다.
+- 매니저 싱글톤은 SingletonBehaviour<T>를 상속한다. 초기화는 Awake 대신 OnAwake를 재정의해 넣는다.
+
+## 인게임 구조
+
+인게임 코드(`Assets/01_Script/Ingame`, `Assets/01_Script/UI`)를 만들거나 고치기 전에 `.claude/rules/ingame.md`를 읽고 따른다.
 
 ## 작업 방식
 
 - 요청받은 범위 밖의 파일을 고치지 않는다.
 - 코드를 고친 뒤에는 Unity Console에 컴파일 오류가 없는지 확인한다.
+- C# 파일을 만들거나 고친 뒤에는 `dotnet format Tools/Lint/Lint.csproj --verify-no-changes --severity warn`을 돌려 통과시킨다.
