@@ -89,3 +89,7 @@ Tools/Lint/obj/
 
 # Archify가 만드는 구조 그림
 .archify/
+
+# 외부에서 설치한 Archify Skill (npx로 다시 설치)
+.claude/skills/archify/
+skills-lock.json
