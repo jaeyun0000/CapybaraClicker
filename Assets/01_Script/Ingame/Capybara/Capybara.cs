@@ -1,21 +1,29 @@
 using UnityEngine;
 
+// 클릭으로 맞는 카피바라. 맞으면 대미지만큼 골드를 올리고, 붙어 있는 연출을 모두 재생한다.
+[RequireComponent(typeof(FeedbackContainer))]
 public class Capybara : MonoBehaviour
 {
-    // 카피바라를 때리는 방법
-    // 1. 사용자:      마우스 클릭
-    // 2. 오리:        자동 클릭
-    // 3. 스페이스바:   클릭
-    // 그리고 이 모든 것은 상호작용에 의해서 이루어지는데
-    public void Click()
-    {
+    private FeedbackContainer _feedbackContainer;
 
+    private void Awake()
+    {
+        // 같은 오브젝트의 연출 묶음을 찾아 둔다.
+        _feedbackContainer = GetComponent<FeedbackContainer>();
     }
 
-    public void Hit(double damage)
+    public void Hit(ClickInfo clickInfo)
     {
-        Debug.Log($"카피바라를 때렸다! 대미지 {damage}");
+        // 대미지가 0 이하면 아무것도 하지 않는다.
+        if (clickInfo.Damage <= 0)
+        {
+            return;
+        }
 
-        GameManager.Instance.AddGold(damage);
+        // 대미지를 골드 재화로 만들어 더한다.
+        CurrencyManager.Instance.Add(new Currency(CurrencyType.Gold, clickInfo.Damage));
+
+        // 연출을 모두 재생한다.
+        _feedbackContainer.PlayAll(clickInfo);
     }
 }

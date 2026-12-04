@@ -36,8 +36,8 @@ public class AutoClicker : MonoBehaviour
             return;
         }
 
-        // 시간을 초기화하고 카피바라를 때린다.
+        // 시간을 초기화하고 자동 파워, 카피바라 위치, 자동 클릭으로 때린다.
         _elpsed = 0f;
-        _capybara.Hit(GameManager.Instance.AutoPower);
+        _capybara.Hit(new ClickInfo(GameManager.Instance.AutoPower, _capybara.transform.position, ClickType.Auto));
     }
 }

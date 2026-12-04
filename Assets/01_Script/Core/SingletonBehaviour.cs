@@ -6,7 +6,7 @@ public abstract class SingletonBehaviour<T> : MonoBehaviour where T : SingletonB
     private static T _instance;
     public static T Instance => _instance;
 
-    protected virtual void Awake()
+    private void Awake()
     {
         // 이미 다른 인스턴스가 있으면 자신을 제거한다.
         if (_instance != null && _instance != this)
@@ -17,5 +17,22 @@ public abstract class SingletonBehaviour<T> : MonoBehaviour where T : SingletonB
 
         // 자신을 인스턴스로 등록한다.
         _instance = (T)this;
+
+        // 등록을 마친 뒤 자식 클래스의 초기화를 부른다.
+        OnAwake();
+    }
+
+    private void OnDestroy()
+    {
+        // 자신이 등록된 인스턴스였으면 등록을 지운다.
+        if (_instance == this)
+        {
+            _instance = null;
+        }
+    }
+
+    // 자식 클래스는 Awake 대신 이 메서드를 재정의해 초기화한다.
+    protected virtual void OnAwake()
+    {
     }
 }

@@ -31,10 +31,10 @@ public class Clicker : MonoBehaviour
             return;
         }
 
-        // 카피바라 확인 및 때리기
+        // 카피바라 확인 및 클릭 파워, 누른 자리, 수동 클릭으로 때리기
         if (hitCollider.TryGetComponent(out Capybara capybara))
         {
-            capybara.Hit(GameManager.Instance.ClickPower);
+            capybara.Hit(new ClickInfo(GameManager.Instance.ClickPower, worldPosition, ClickType.Manual));
         }
     }
 }
