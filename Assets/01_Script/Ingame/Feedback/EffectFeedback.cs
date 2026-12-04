@@ -31,11 +31,18 @@ public class EffectFeedback : MonoBehaviour, IFeedback
         }
 
         // 켜기는 위치를 옮긴 뒤 PlayFeedback에서 하고, 돌려받을 때 끄고, 넘치면 지우는 풀을 만든다.
+        // 씬이 닫힐 때는 이펙트가 먼저 지워질 수 있으므로, 이미 사라졌으면 건너뛴다.
         _pool = new ObjectPool<ParticleSystem>(
             CreateEffect,
             null,
             effect => effect.gameObject.SetActive(false),
-            effect => Destroy(effect.gameObject),
+            effect =>
+            {
+                if (effect != null)
+                {
+                    Destroy(effect.gameObject);
+                }
+            },
             true,
             _defaultCapacity,
             _maxSize);

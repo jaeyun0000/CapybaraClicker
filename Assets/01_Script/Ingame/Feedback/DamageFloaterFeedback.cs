@@ -27,11 +27,18 @@ public class DamageFloaterFeedback : MonoBehaviour, IFeedback
         }
 
         // 꺼낼 때 켜고, 돌려받을 때 끄고, 넘치면 지우는 풀을 만든다.
+        // 씬이 닫힐 때는 플로터가 먼저 지워질 수 있으므로, 이미 사라졌으면 건너뛴다.
         _pool = new ObjectPool<DamageFloater>(
             CreateFloater,
             floater => floater.gameObject.SetActive(true),
             floater => floater.gameObject.SetActive(false),
-            floater => Destroy(floater.gameObject),
+            floater =>
+            {
+                if (floater != null)
+                {
+                    Destroy(floater.gameObject);
+                }
+            },
             true,
             _defaultCapacity,
             _maxSize);
