@@ -1,10 +1,13 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
-// 업그레이드 기획 테이블과 저장된 레벨로 종류마다 Upgrade를 만들어 들고, 레벨이 오르면 저장하고 이벤트로 알리며, 산 업그레이드로 파워를 계산하는 매니저.
+// 업그레이드 기획 테이블과 로그인한 계정의 저장된 레벨로 종류마다 Upgrade를 만들어 들고, 레벨이 오르면 저장하고 이벤트로 알리며, 산 업그레이드로 파워를 계산하는 매니저.
 public class UpgradeManager : SingletonBehaviour<UpgradeManager>
 {
+    private const string LoginSceneName = "LoginScene";
+
     [SerializeField] private UpgradeSpecTableSO _specTable;
 
     private readonly Dictionary<UpgradeType, Upgrade> _upgrades = new Dictionary<UpgradeType, Upgrade>();
@@ -15,8 +18,14 @@ public class UpgradeManager : SingletonBehaviour<UpgradeManager>
 
     protected override void OnAwake()
     {
-        // 레벨을 읽고 쓸 저장소를 정한다.
-        _repository = new PlayerPrefsUpgradeRepository();
+        // 로그인한 계정의 이메일을 읽는다.
+        string email = AccountManager.Instance != null ? AccountManager.Instance.Email : null;
+
+        // 로그인했으면 그 계정의 칸에 레벨을 읽고 쓸 저장소를 정한다.
+        if (email != null)
+        {
+            _repository = new PlayerPrefsUpgradeRepository(email);
+        }
 
         // 테이블이 연결되지 않았으면 업그레이드를 만들 수 없다.
         if (_specTable == null)
@@ -56,11 +65,18 @@ public class UpgradeManager : SingletonBehaviour<UpgradeManager>
                 $"빠짐: [{string.Join(", ", missing)}], 겹침: [{string.Join(", ", duplicated)}]");
         }
 
-        // 줄마다 저장된 레벨로 Upgrade를 만든다. 기획에서 최대 레벨을 줄였으면 최대 레벨에 맞춘다.
+        // 줄마다 저장된 레벨로 Upgrade를 만든다. 기획에서 최대 레벨을 줄였으면 최대 레벨에 맞추고, 로그인 전이면 0으로 둔다.
         foreach (UpgradeSpec spec in _specTable.Specs)
         {
-            int level = Mathf.Min(_repository.Load(spec.Type), spec.MaxLevel);
+            int level = _repository == null ? 0 : Mathf.Min(_repository.Load(spec.Type), spec.MaxLevel);
             _upgrades.Add(spec.Type, new Upgrade(spec, level));
+        }
+
+        // 로그인하지 않았으면 경고를 남기고 LoginScene을 연다.
+        if (_repository == null)
+        {
+            Debug.LogWarning($"{name}: 로그인한 계정이 없어 LoginScene을 엽니다.");
+            SceneManager.LoadScene(LoginSceneName);
         }
     }
 
@@ -91,8 +107,8 @@ public class UpgradeManager : SingletonBehaviour<UpgradeManager>
             return false;
         }
 
-        // 오른 레벨을 저장한다.
-        _repository.Save(upgrade);
+        // 오른 레벨을 저장한다(로그인 전이라 저장소가 없으면 저장하지 않는다).
+        _repository?.Save(upgrade);
 
         // 레벨이 올랐음을 알린다.
         OnUpgradeChanged?.Invoke(upgrade);

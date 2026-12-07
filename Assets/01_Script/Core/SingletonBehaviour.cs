@@ -6,7 +6,8 @@ public abstract class SingletonBehaviour<T> : MonoBehaviour where T : SingletonB
     private static T _instance;
     public static T Instance => _instance;
 
-    private void Awake()
+    // 자식 클래스가 재정의할 때는 base.Awake()를 먼저 불러 등록을 마친다.
+    protected virtual void Awake()
     {
         // 이미 다른 인스턴스가 있으면 자신을 제거한다.
         if (_instance != null && _instance != this)
