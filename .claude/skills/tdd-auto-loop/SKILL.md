@@ -1,12 +1,12 @@
 ---
 name: tdd-auto-loop
-description: 이슈 번호(또는 2-5 같은 범위)를 받아 시나리오 → Red → Green → 완료 조건 검증 → Refactor → 커밋을 사람에게 묻지 않고 끝까지 진행한다. 단계마다 서브에이전트를 따로 띄우고 결과는 JSON으로만 받는다. 화면 연결과 Play 확인은 하지 않고 끝날 때 사람이 볼 목록으로 남긴다. "/tdd-auto-loop 2", "이슈 2~5 자동으로 돌려 줘" 같은 요청에 쓴다.
+description: 이슈 번호(또는 2-5 같은 범위)를 받아 시나리오 → Red → Green → 테스트 없는 구현(Manager 생명주기·UI 스크립트, EditMode 조건이 없는 이슈 포함) → 완료 조건 검증 → Refactor → 커밋을 사람에게 묻지 않고 끝까지 진행한다. 단계마다 서브에이전트를 따로 띄우고 결과는 JSON으로만 받는다. 화면 연결과 Play 확인도 Unity Editor MCP로 하고, 자동으로 확인할 수 없는 조건만 사람이 볼 목록으로 남긴다. "/tdd-auto-loop 2", "이슈 2~5 자동으로 돌려 줘" 같은 요청에 쓴다.
 argument-hint: "[이슈 번호 또는 범위] (예: 2, 2-5, attendance 2-5)"
 ---
 
 # TDD 자율 루프 (tdd-auto-loop)
 
-이슈를 받아 TDD 이슈 사이클을 사람에게 묻지 않고 끝까지 진행한다. 화면을 보는 Play 확인은 하지 않고, 끝날 때 사람이 볼 목록으로 남긴다.
+이슈를 받아 TDD 이슈 사이클을 사람에게 묻지 않고 끝까지 진행한다. 화면 연결과 Play 확인도 Unity Editor MCP로 하고, 자동으로 확인할 수 없는 조건만 끝날 때 사람이 볼 목록으로 남긴다.
 
 입력: `$ARGUMENTS`
 
@@ -19,7 +19,8 @@ argument-hint: "[이슈 번호 또는 범위] (예: 2, 2-5, attendance 2-5)"
 | 1 | 시그니처와 테스트 시나리오 | `test-scenarios` Skill | 한다 |
 | 2 | 실패하는 테스트(Red) | `tdd-red` Skill | 한다 |
 | 3 | 최소 구현(Green) | `tdd-green` Skill | 한다 |
-| 4 | 화면 연결과 Play 확인 | 사람 + Editor | **하지 않는다.** 목록으로 남긴다 |
+| 3b | 테스트 없는 구현(EditMode로 못 보는 「만드는 것」) | 서브에이전트 | 한다 |
+| 4 | 화면 연결과 Play 확인 | 서브에이전트 + Unity Editor MCP | 한다. 확인할 수 없는 조건만 목록으로 남긴다 |
 | 5 | 완료 조건 검증 | `ac-verifier` 에이전트 | 한다 |
 | 6 | 구조 고치기(Refactor) | `tdd-refactor` Skill | 한다 |
 | 7 | 커밋 | git | 한다 |
@@ -52,6 +53,8 @@ argument-hint: "[이슈 번호 또는 범위] (예: 2, 2-5, attendance 2-5)"
 | 시나리오 | `general-purpose` | `.claude/skills/test-scenarios/SKILL.md` |
 | Red | `general-purpose` | `.claude/skills/tdd-red/SKILL.md` |
 | Green | `general-purpose` | `.claude/skills/tdd-green/SKILL.md` |
+| 테스트 없는 구현 | `general-purpose` | 이슈의 「만드는 것」, `issue-{N}.md`의 시그니처, PRD |
+| 화면 연결과 Play 확인 | `general-purpose` | 이슈의 「Unity 에디터 작업」, 3b단계의 `needs_wiring`, 「Play로 확인」 조건 |
 | 완료 조건 검증 | `ac-verifier` | `.claude/agents/ac-verifier.md` |
 | Refactor | `general-purpose` | `.claude/skills/tdd-refactor/SKILL.md` |
 
@@ -204,15 +207,85 @@ JSON:
 - `needs_test_change`가 true면 바로 STOP(테스트를 고쳐야 통과)이다.
 - OK여도, `git diff --name-only`로 Red 때 적어 둔 테스트 파일이 Red 뒤에 바뀌었는지 본다. 바뀌었으면 STOP(테스트를 고침)이다. 내용은 보지 않는다.
 
-## 4단계. 화면 연결과 Play 확인: 하지 않는다
+## 3b단계. 테스트 없는 구현
 
-- UI 연결, 씬·프리팹 수정, Play 확인은 하지 않는다.
-- 1단계의 `play_conditions`를 「Play로 확인」 목록에 그대로 남긴다.
+EditMode 테스트로 덮지 않는 「만드는 것」을 쓴다. Manager의 Unity 생명주기(`OnAwake`, `OnApplicationFocus`, 씬 전환), UI 스크립트(`UI_*`의 그리기, 이벤트 구독, 버튼 처리, DOTween 연출) 같은 것이다. 이 단계가 없으면 EditMode 조건이 없는 이슈(예: 빨간 점, 연출)는 코드가 하나도 생기지 않는다.
+
+- Green이 OK인 뒤에 띄운다. Red와 Green을 건너뛴 이슈(EditMode 조건 없음)는 시나리오 뒤에 띄운다.
+- Green과 다른 서브에이전트로 띄운다.
+- 「만드는 것」이 이미 모두 있으면(Green이 다 썼으면) 아무것도 바꾸지 않고 OK와 빈 `changed_files`를 돌려준다. 진행 보고에 `[구현] OK (바꿀 것 없음)`으로 쓴다.
+
+단계별 추가 지시:
+- 이슈의 「만드는 것」과 `issue-{N}.md`의 시그니처, PRD의 ADR대로 C# 코드를 쓴다. 이미 있는 것은 다시 쓰지 않는다.
+- 「Unity 에디터 작업」(씬·프리팹·에셋 수정, Inspector 연결)은 하지 않는다. 대신 사람이 연결해야 할 필드와 오브젝트를 `needs_wiring`에 적는다.
+- 테스트 파일은 고치지 않는다. 고친 뒤 컴파일 오류가 없어야 하고, EditMode 테스트가 모두 통과해야 한다.
+- 근거 없이 추측해야 하는 것(어느 매니저에서 값을 읽는지, 문구, 순서)은 기존 코드·PRD·spec-fixed에서 찾는다. 없으면 STOP.
+
+JSON:
+```json
+{
+  "stage": "implement",
+  "status": "OK",
+  "implemented": [ { "item": "UI_AttendanceButton 빨간 점", "where": "Assets/01_Script/UI/Attendance/UI_AttendanceButton.cs" } ],
+  "needs_wiring": [ "UI_AttendanceButton의 _redDot에 RedDot 오브젝트 연결" ],
+  "after": { "passed": 93, "failed": 0 },
+  "changed_files": [ "Assets/01_Script/UI/Attendance/UI_AttendanceButton.cs" ],
+  "stop_reason": null
+}
+```
+
+이 세션이 판단할 STOP 조건:
+- `after.failed`가 1 이상이다.
+- 테스트 파일이 바뀌었다. Red 뒤(Red를 건너뛰었으면 이 단계 전)에 적어 둔 `git hash-object` 값과 비교한다. 내용은 보지 않는다.
+
+`needs_wiring`은 「Play로 확인」 목록 위에 「먼저 연결할 것」으로 옮겨 적는다.
+
+## 4단계. 화면 연결과 Play 확인
+
+3b단계 뒤에 띄운다. Green·3b와 다른 서브에이전트다. Unity Editor MCP 도구(`mcp__unity-editor-mcp__*`)를 ToolSearch로 불러 쓴다.
+
+단계별 추가 지시:
+- **연결:** 이슈의 「Unity 에디터 작업」과 3b단계의 `needs_wiring`을 Unity Editor에서 한다(씬 Hierarchy 묶음, 프리팹 자식 이름은 CLAUDE.md대로). 씬·프리팹을 저장한다. `.unity`, `.prefab`, `.asset` 파일을 텍스트로 직접 고치지 않는다.
+- **Play 확인:** 1단계의 `play_conditions`를 하나씩 Play 모드에서 확인한다. 게임은 `LoginScene`에서 시작한다.
+  - 상태 준비(PlayerPrefs 값 넣기, 로그인)는 `script_eval`이나 `runtime_simulate_pointer`로 한다. 로그인이 필요하면 테스트용 계정(`tdd-loop-{이슈}@test.local` 같은)으로 회원가입·로그인한다.
+  - 「기기 날짜를 바꾼다」는 조건은, 저장된 마지막 수령 날짜를 하루 앞으로 당기는 것처럼 같은 판정을 내는 상태로 바꿔 확인해도 된다. 그렇게 했으면 `how`에 적는다.
+  - 확인은 `capture_game_view` 화면, `gameobject_find`·`component_get_properties`로 읽은 상태(켜짐, 글자), `console_get` 로그로 한다. 근거를 `evidence`에 적는다.
+  - 서버가 없거나, 실제 앱 백그라운드 전환처럼 Editor에서 만들 수 없는 조건은 `not_checkable`로 두고 이유를 적는다. 추측으로 `pass`를 주지 않는다.
+- 끝나면 Play 모드를 멈추고, 테스트용으로 넣은 PlayerPrefs 값을 지운다.
+- 코드는 고치지 않는다. 연결만으로 안 되고 코드를 고쳐야 하면 그 조건을 `fail`로 두고 `reason`에 적는다.
+- 확인한 뒤 EditMode 테스트를 모두 돌려 깨지지 않았는지 본다.
+
+JSON:
+```json
+{
+  "stage": "play",
+  "status": "OK",
+  "wired": [ "HUD/UI_AttendancePopup의 Slot1~7에 _check, _highlight 연결" ],
+  "checks": [
+    { "condition": "Given …, When …, Then …", "result": "pass", "how": "PlayerPrefs에 칸 수 3, 어제 날짜를 넣고 창을 염", "evidence": "Slot4/Highlight activeSelf true, MessageText 「오늘 출석 보상을 받으세요.」", "reason": null }
+  ],
+  "tests_after": { "passed": 93, "failed": 0 },
+  "changed_files": [ "Assets/00_Scene/GameScene.unity" ],
+  "stop_reason": null
+}
+```
+
+`result`는 `"pass"`, `"fail"`, `"not_checkable"` 중 하나다.
+
+이 세션이 판단할 STOP 조건:
+- `checks`에 `"fail"`이 하나라도 있다.
+- `tests_after.failed`가 1 이상이다.
+- Unity Editor에 연결되지 않는다.
+
+`not_checkable`만 있으면 STOP하지 않는다. 그 조건은 「Play로 확인(사람이 볼 것)」 목록에 이유와 함께 남긴다. `pass`한 조건은 「Play 확인 결과」에 `[x]`로 적는다.
+
+진행 보고: `[이슈 3] [Play] OK (통과 5 · 확인 못 함 1)`.
 
 ## 5단계. 완료 조건 검증
 
 `ac-verifier`로 띄운다(Green과 다른 서브에이전트). 단계별 추가 지시:
-- 「Play로 확인」 조건은 코드가 있는지만 보고, 화면 연결이 없어 동작하지 않는 것은 `play` 목록에 「사람이 연결 필요」로 적는다. 이것만으로 STOP하지 않는다.
+- 「Play로 확인」 조건은 코드가 있는지 보고, 4단계 Play 확인 결과(`pass` / `not_checkable`)를 `note`에 함께 적는다.
+- 코드 자체가 없거나 stub(`NotImplementedException`)이면 `code_exists`를 false로 하고 무엇이 빠졌는지 `note`에 적는다.
 - 이 루프에서는 Markdown 보고서 대신 아래 JSON만 돌려준다.
 
 JSON:
@@ -237,6 +310,7 @@ JSON:
 이 세션이 판단할 STOP 조건:
 - `editmode`에 `"partial"`이나 `"unmet"`이 하나라도 있다(완료 조건이 충족되지 않는다).
 - `missing_boundaries`가 비어 있지 않다.
+- `play`에 `code_exists`가 false인 것이 있다(3b단계에서 「만드는 것」을 다 쓰지 못했다).
 - STOP이면 `suggested_scenarios`를 「자율 루프 STOP」 절에 옮겨 적는다.
 
 ## 6단계. Refactor
@@ -281,8 +355,9 @@ JSON:
 
 - 1단계 시나리오는 하되, EditMode 시나리오 5개 조건은 보지 않는다.
 - 2단계 Red와 3단계 Green은 건너뛴다. 진행 보고에 `[Red] 건너뜀(EditMode 조건 없음)`, `[Green] 건너뜀(EditMode 조건 없음)`으로 쓴다.
-- 이슈의 모든 완료 조건을 「Play로 확인」 목록에 남긴다.
-- 5단계 검증은 `play` 목록만 채운다. 6단계 Refactor는 바뀐 코드가 없으면 건너뛴다.
+- **3b단계 테스트 없는 구현은 한다.** 이 이슈의 「만드는 것」은 모두 여기서 쓴다.
+- 이슈의 모든 완료 조건을 4단계 Play 확인으로 본다.
+- 5단계 검증은 `play` 목록만 채우고, `code_exists`가 모두 true여야 OK다. 6단계 Refactor는 바뀐 코드가 없으면 건너뛴다.
 
 ## STOP
 
@@ -316,15 +391,23 @@ JSON:
 | 시나리오 | OK | 정상 4 · 경계 3 · 예외 2, 이미 동작 1 |
 | Red | OK | 새 테스트 10개 중 9개 실패(구현 없음 7, 아직 안 함 2) |
 | Green | OK | 2번째 시도, 61개 통과 |
+| 구현 | OK | Manager 생명주기·UI 2곳, 먼저 연결할 것 3 |
+| Play | OK | 연결 2, 통과 4 · 확인 못 함 1 |
 | 검증 | OK | EditMode 조건 4개 모두 충족 |
 | Refactor | OK | 고친 것 1, 건너뛴 것 1 |
 | 커밋 | OK | 3f2a1c9 |
 
+### Play 확인 결과
+
+- [x] Given …, When …, Then … (어떻게 확인했는지)
+
 ### Play로 확인 (사람이 볼 것)
 
-화면 연결(사이클 4단계)을 하지 않았다. 연결한 뒤 Play에서 확인한다.
+자동으로 확인하지 못한 조건이다.
 
-- [ ] Given …, When …, Then … (사람이 연결 필요)
+- [ ] Given …, When …, Then … (확인 못 한 이유)
 ```
+
+Refactor가 코드를 고쳤으면 4단계 연결은 그대로 두고, 커밋 전에 EditMode 테스트만 다시 본다.
 
 범위를 돌렸으면 마지막 보고 맨 위에 이슈별 한 줄 요약(OK / STOP과 단계)을 먼저 적는다.
