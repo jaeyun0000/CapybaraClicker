@@ -142,6 +142,18 @@ public class UI_AttendancePopup : MonoBehaviour
         }
 
         _raysTransform.localRotation = Quaternion.identity;
+
+        // 받은 칸의 중심(월드 좌표)으로 칸 연출 세 개를 옮긴다. 팝업 바로 아래에 있는 화면 전체 연출(Confetti)은 그대로 둔다.
+        RectTransform slotRect = (RectTransform)_slots[day - 1].transform;
+        Vector3 slotCenter = slotRect.TransformPoint(slotRect.rect.center);
+        foreach (GameObject effect in _effects)
+        {
+            if (effect.transform.parent != transform)
+            {
+                effect.transform.position = slotCenter;
+            }
+        }
+
         foreach (Image image in _fadeImages)
         {
             Color color = image.color;
