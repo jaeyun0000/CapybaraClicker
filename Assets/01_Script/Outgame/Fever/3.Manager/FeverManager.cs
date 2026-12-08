@@ -1,0 +1,46 @@
+using System;
+using UnityEngine;
+
+// 피버 기획 값을 검사해 피버 상태를 들고, 손 클릭을 모으면 알리는 싱글톤 매니저.
+public class FeverManager : SingletonBehaviour<FeverManager>
+{
+    [SerializeField] private FeverSpecSO _spec;
+
+    private Fever _fever;
+
+    // 손 클릭이 모였을 때 낸다(이슈 3부터 피버 중 매 프레임에도 낸다).
+    public event Action<IReadOnlyFever> OnFeverChanged;
+
+    protected override void OnAwake()
+    {
+        // 기획 값이 연결되지 않았으면 피버를 시작할 수 없다.
+        if (_spec == null)
+        {
+            throw new InvalidOperationException("피버 기획 값이 연결되지 않았습니다.");
+        }
+
+        // 기획 값이 규칙에 맞는지 검사한다. 틀리면 예외가 그대로 올라간다.
+        _spec.Validate();
+
+        // 검사한 기획 값으로 피버 상태를 만든다.
+        _fever = new Fever(_spec);
+    }
+
+    public IReadOnlyFever Get()
+    {
+        // 피버 상태를 읽기 전용으로 돌려준다.
+        return _fever;
+    }
+
+    public void AddClick()
+    {
+        // 손 클릭을 모으지 못했으면 알리지 않는다.
+        if (!_fever.AddClick())
+        {
+            return;
+        }
+
+        // 모았으면 바뀐 상태를 알린다.
+        OnFeverChanged?.Invoke(_fever);
+    }
+}

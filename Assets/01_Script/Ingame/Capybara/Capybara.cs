@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// 클릭으로 맞는 카피바라. 맞으면 대미지만큼 골드를 올리고, 붙어 있는 연출을 모두 재생한다.
+// 클릭으로 맞는 카피바라. 맞으면 대미지만큼 골드를 올리고, 붙어 있는 연출을 모두 재생하며, 손 클릭이면 피버 게이지에 모은다.
 [RequireComponent(typeof(FeedbackContainer))]
 public class Capybara : MonoBehaviour
 {
@@ -25,5 +25,11 @@ public class Capybara : MonoBehaviour
 
         // 연출을 모두 재생한다.
         _feedbackContainer.PlayAll(clickInfo);
+
+        // 손 클릭이면 피버 게이지에 모은다.
+        if (clickInfo.ClickType == ClickType.Manual)
+        {
+            FeverManager.Instance.AddClick();
+        }
     }
 }
