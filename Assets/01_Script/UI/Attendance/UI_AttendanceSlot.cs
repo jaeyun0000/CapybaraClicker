@@ -1,4 +1,3 @@
-using System;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -11,6 +10,13 @@ public class UI_AttendanceSlot : MonoBehaviour
 
     public void SetReward(int day, Currency reward, Sprite icon)
     {
-        throw new NotImplementedException();
+        // 재화 종류를 화면에 적을 이름으로 바꾼다.
+        string currencyName = reward.Type == CurrencyType.Gold ? "골드" : "젬";
+
+        // 일차와 보상을 Day 한 칸에 두 줄로 적는다. 둘째 줄은 Linked로 Amount 자리에 그려진다.
+        _dayText.text = $"{day}일차\n+{reward.ToFormattedString()} {currencyName}";
+
+        // 재화 아이콘을 바꾼다.
+        _coinImage.sprite = icon;
     }
 }

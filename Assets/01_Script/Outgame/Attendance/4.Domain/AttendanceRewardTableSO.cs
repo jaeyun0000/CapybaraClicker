@@ -51,6 +51,12 @@ public class AttendanceRewardTableSO : ScriptableObject
 
     public Currency GetReward(int day)
     {
+        // 일차가 1~7 밖이면 범위 예외를 던진다.
+        if (day < 1 || day > DayCount)
+        {
+            throw new ArgumentOutOfRangeException(nameof(day), day, $"일차는 1~{DayCount}이어야 합니다.");
+        }
+
         // 일차(1부터)에 맞는 줄을 재화 값으로 바꿔 돌려준다.
         AttendanceReward reward = _rewards[day - 1];
         return new Currency(reward.Type, reward.Amount);

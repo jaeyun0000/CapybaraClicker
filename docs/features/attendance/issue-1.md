@@ -124,6 +124,8 @@ public class UI_AttendanceButton : MonoBehaviour
 - [x] [경계 4] AttendanceRewardTableSO.Validate — 줄이 하나도 없으면 「7줄」을 담은 InvalidOperationException이 난다
 - [x] [경계 5] AttendanceRewardTableSO.GetReward — 0일차를 물으면 ArgumentOutOfRangeException이 난다
 - [x] [경계 6] AttendanceRewardTableSO.GetReward — 8일차를 물으면 ArgumentOutOfRangeException이 난다
+- [x] [경계 7] AttendanceRewardTableSO.Validate — 2일차 재화 종류가 음수(-1)면 「2일차」와 「재화 종류」를 담은 InvalidOperationException이 난다
+- [x] [경계 8] AttendanceRewardTableSO.Validate — 4일차 금액이 NaN이면 「4일차」와 「금액」을 담은 InvalidOperationException이 난다
 
 ### 예외
 - [x] [예외 1] AttendanceRewardTableSO.Validate — 4일차 금액이 0이면 「4일차」를 담은 InvalidOperationException이 난다
@@ -131,6 +133,10 @@ public class UI_AttendanceButton : MonoBehaviour
 - [x] [예외 3] AttendanceRewardTableSO.Validate — 2일차 재화 종류가 정의되지 않은 값(5)이면 「2일차」를 담은 InvalidOperationException이 난다
 - [x] [예외 4] AttendanceRewardTableSO.Validate — 2일차 재화 종류가 Count면 「2일차」를 담은 InvalidOperationException이 난다
 - [x] [예외 5] AttendanceRewardTableSO.Validate — 6줄이면서 3일차 금액이 음수면 「7줄」과 「3일차」를 한 예외에 함께 담는다
+- [x] [예외 6] AttendanceRewardTableSO.GetReward — 0일차를 물으면 「일차는 1~7이어야 합니다」를 담은 ArgumentOutOfRangeException이 난다
+- [x] [예외 7] AttendanceRewardTableSO.GetReward — 8일차를 물으면 「일차는 1~7이어야 합니다」를 담은 ArgumentOutOfRangeException이 난다
+- [x] [예외 8] AttendanceRewardTableSO.Validate — 2일차 금액이 0이면서 5일차 재화 종류가 Count면 「2일차」와 「5일차」를 한 예외에 함께 담는다
+- [x] [예외 9] AttendanceRewardTableSO.Validate — 4일차 금액이 0이면 메시지에 「4일차」와 「금액」이 함께 담긴다
 
 ## 3. 완료 조건 대조
 
@@ -138,8 +144,8 @@ public class UI_AttendanceButton : MonoBehaviour
 | --- | --- |
 | Given 7줄이고 금액이 모두 0보다 크며 재화 종류가 골드나 젬인 보상 표, When 검사한다, Then 오류가 없다 | 정상 1, 정상 4 |
 | Given 6줄인 보상 표, When 검사한다, Then 「7줄이 아니다」를 담은 예외가 난다 | 경계 2 |
-| Given 4일차 금액이 0인 보상 표, When 검사한다, Then 4일차 금액이 잘못됐다는 예외가 난다 | 예외 1 |
-| Given 2일차 재화 종류가 정의되지 않은 값인 보상 표, When 검사한다, Then 2일차 재화 종류가 잘못됐다는 예외가 난다 | 예외 3, 예외 4 |
+| Given 4일차 금액이 0인 보상 표, When 검사한다, Then 4일차 금액이 잘못됐다는 예외가 난다 | 예외 1, 예외 9 |
+| Given 2일차 재화 종류가 정의되지 않은 값인 보상 표, When 검사한다, Then 2일차 재화 종류가 잘못됐다는 예외가 난다 | 예외 3, 예외 4, 경계 7 |
 | Given 6줄이면서 3일차 금액이 음수인 보상 표, When 검사한다, Then 두 문제가 한 번의 예외에 함께 담긴다 | 예외 5 |
 
 완료 조건 밖에서 더한 시나리오와 이유:
@@ -148,12 +154,19 @@ public class UI_AttendanceButton : MonoBehaviour
 - 경계 3 · 4: 7줄보다 많을 때와 빈 표도 「7줄」 규칙에 걸리는지 확인한다.
 - 예외 2: 0뿐 아니라 음수도 막는지 확인한다.
 
+ac-verifier 검증(2026-12-08)으로 더한 시나리오와 이유:
+- 경계 7: 재화 종류 검사가 음수도 막는지 고정한다(완료 조건 「정의되지 않은 재화 종류」 ⚠️).
+- 경계 8: 시그니처의 「NaN도 막는다」를 고정한다.
+- 예외 6 · 7: 경계 5 · 6은 예외 타입만 봐서 `List` 인덱서의 예외로도 통과했다. 시그니처의 메시지까지 확인한다.
+- 예외 8: 「틀린 곳 전부」가 여러 일차에서도 지켜지는지 확인한다.
+- 예외 9: 「4일차」만이 아니라 무엇이 틀렸는지(금액)도 메시지에 있는지 확인한다(완료 조건 「4일차 금액이 잘못됐다」).
+
 ## 4. Play로 확인
 
 EditMode로 확인할 수 없어 시나리오로 만들지 않은 완료 조건이다. 구현한 뒤 Play에서 확인한다.
 
-- [ ] Given GameScene에 로그인해 들어온 상태, When HUD의 달력 아이콘을 누른다, Then 출석 창이 HUD 위에 열린다.
-- [ ] Given 열린 출석 창, When 칸을 본다, Then 1~7일차에 「젬 10」, 「젬 20」, 「골드 1,000,000」, 「젬 50」, 「젬 100」, 「젬 500」, 「젬 1,000」이 재화 아이콘과 함께 보인다. 프리팹의 임시 글자(「+100 골드」 등)는 보이지 않는다.
-- [ ] Given 열린 출석 창, When 창을 본다, Then 수령 연출(`FxGlow`, `FxRays`, `FxSparkle`, `Confetti`)이 꺼져 있다.
-- [ ] Given 열린 출석 창, When 닫기 버튼을 누른다, Then 창이 닫히고 다시 출석 버튼으로 열 수 있다.
-- [ ] Given 보상 표 에셋의 줄을 6줄로 줄인 상태, When Play를 누른다, Then Console에 보상 표 오류가 나온다.
+- [x] Given GameScene에 로그인해 들어온 상태, When HUD의 달력 아이콘을 누른다, Then 출석 창이 HUD 위에 열린다.
+- [x] Given 열린 출석 창, When 칸을 본다, Then 1~7일차에 「젬 10」, 「젬 20」, 「골드 1,000,000」, 「젬 50」, 「젬 100」, 「젬 500」, 「젬 1,000」이 재화 아이콘과 함께 보인다. 프리팹의 임시 글자(「+100 골드」 등)는 보이지 않는다.
+- [x] Given 열린 출석 창, When 창을 본다, Then 수령 연출(`FxGlow`, `FxRays`, `FxSparkle`, `Confetti`)이 꺼져 있다.
+- [x] Given 열린 출석 창, When 닫기 버튼을 누른다, Then 창이 닫히고 다시 출석 버튼으로 열 수 있다.
+- [x] Given 보상 표 에셋의 줄을 6줄로 줄인 상태, When Play를 누른다, Then Console에 보상 표 오류가 나온다.

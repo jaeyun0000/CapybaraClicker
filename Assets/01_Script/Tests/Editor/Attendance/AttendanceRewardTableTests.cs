@@ -13,6 +13,8 @@ public class AttendanceRewardTableTests
     private const int GoldType = (int)CurrencyType.Gold;
     private const int GemType = (int)CurrencyType.Gem;
     private const int UndefinedType = 5;
+    private const int NegativeType = -1;
+    private const string DayRangeMessage = "일차는 1~7이어야 합니다";
 
     // 기획 값과 같은 기본 표: 젬 10 · 젬 20 · 골드 1,000,000 · 젬 50 · 젬 100 · 젬 500 · 젬 1,000.
     private static readonly (int Type, double Amount)[] DefaultRewards =
@@ -242,5 +244,78 @@ public class AttendanceRewardTableTests
 
         // 확인: 메시지에 「7줄」과 「3일차」가 함께 있어야 한다.
         Assert.That(exception.Message, Does.Contain("7줄").And.Contain("3일차"));
+    }
+
+    // 경계 7
+    [Test]
+    public void 재화_종류가_음수인_2일차가_있으면_2일차와_재화_종류를_담은_예외가_난다()
+    {
+        // 준비: 2일차 재화 종류만 -1인 표를 만든다.
+        AttendanceRewardTableSO table = CreateTable(DefaultRewardsWith(2, NegativeType, 20));
+
+        // 실행: 검사한다.
+        InvalidOperationException exception = Assert.Throws<InvalidOperationException>(() => table.Validate());
+
+        // 확인: 메시지에 「2일차」와 「재화 종류」가 함께 있어야 한다.
+        Assert.That(exception.Message, Does.Contain("2일차").And.Contain("재화 종류"));
+    }
+
+    // 경계 8
+    [Test]
+    public void 금액이_NaN인_4일차가_있으면_4일차와_금액을_담은_예외가_난다()
+    {
+        // 준비: 4일차 금액만 NaN인 표를 만든다.
+        AttendanceRewardTableSO table = CreateTable(DefaultRewardsWith(4, GemType, double.NaN));
+
+        // 실행: 검사한다.
+        InvalidOperationException exception = Assert.Throws<InvalidOperationException>(() => table.Validate());
+
+        // 확인: 메시지에 「4일차」와 「금액」이 함께 있어야 한다.
+        Assert.That(exception.Message, Does.Contain("4일차").And.Contain("금액"));
+    }
+
+    // 예외 6 · 7
+    [TestCase(0)]
+    [TestCase(8)]
+    public void 일차가_1부터_7_밖이면_일차_범위를_알리는_예외가_난다(int day)
+    {
+        // 준비: 기본 표를 만든다.
+        AttendanceRewardTableSO table = CreateTable(DefaultRewards);
+
+        // 실행: 범위 밖 일차를 묻는다.
+        ArgumentOutOfRangeException exception = Assert.Throws<ArgumentOutOfRangeException>(() => table.GetReward(day));
+
+        // 확인: 메시지에 「일차는 1~7이어야 합니다」가 있어야 한다.
+        Assert.That(exception.Message, Does.Contain(DayRangeMessage));
+    }
+
+    // 예외 8
+    [Test]
+    public void 금액이_0인_2일차와_재화_종류가_Count인_5일차가_있으면_두_일차를_한_예외에_함께_담는다()
+    {
+        // 준비: 2일차 금액이 0이고 5일차 재화 종류가 Count인 표를 만든다.
+        List<(int Type, double Amount)> rewards = DefaultRewardsWith(2, GemType, 0);
+        rewards[4] = ((int)CurrencyType.Count, 100);
+        AttendanceRewardTableSO table = CreateTable(rewards);
+
+        // 실행: 검사한다.
+        InvalidOperationException exception = Assert.Throws<InvalidOperationException>(() => table.Validate());
+
+        // 확인: 메시지에 「2일차」와 「5일차」가 함께 있어야 한다.
+        Assert.That(exception.Message, Does.Contain("2일차").And.Contain("5일차"));
+    }
+
+    // 예외 9
+    [Test]
+    public void 금액이_0인_4일차가_있으면_메시지에_4일차와_금액이_함께_담긴다()
+    {
+        // 준비: 4일차 금액만 0인 표를 만든다.
+        AttendanceRewardTableSO table = CreateTable(DefaultRewardsWith(4, GemType, 0));
+
+        // 실행: 검사한다.
+        InvalidOperationException exception = Assert.Throws<InvalidOperationException>(() => table.Validate());
+
+        // 확인: 메시지에 「4일차」와 「금액」이 함께 있어야 한다.
+        Assert.That(exception.Message, Does.Contain("4일차").And.Contain("금액"));
     }
 }
