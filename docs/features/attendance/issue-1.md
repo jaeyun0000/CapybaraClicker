@@ -1,7 +1,7 @@
 # 이슈 1. 출석 창을 열고 7일 보상 보기
 
 - 기준 문서: `issues.md` 이슈 1, `prd.md`
-- 상태: 시그니처 승인(2026-12-08) / 시나리오 승인(2026-12-08)
+- 상태: 시그니처 승인(2026-12-08) / 시나리오 승인(2026-12-08) / Green(2026-12-08)
 
 ## 1. 시그니처
 
@@ -111,26 +111,26 @@ public class UI_AttendanceButton : MonoBehaviour
 테스트용 기본 표는 기획 값과 같다: 젬 10 · 젬 20 · 골드 1,000,000 · 젬 50 · 젬 100 · 젬 500 · 젬 1,000.
 
 ### 정상
-- [ ] [정상 1] AttendanceRewardTableSO.Validate — 7줄이고 금액이 모두 0보다 크며 재화 종류가 골드나 젬이면 예외가 나지 않는다
-- [ ] [정상 2] AttendanceRewardTableSO.GetReward — 기본 표에서 1일차를 물으면 젬 10을 돌려준다
-- [ ] [정상 3] AttendanceRewardTableSO.GetReward — 기본 표에서 3일차를 물으면 골드 1,000,000을 돌려준다
-- [ ] [정상 4] 기획 값 에셋 AttendanceRewardTable.asset — 검사하면 예외가 나지 않는다
-- [ ] [정상 5] 기획 값 에셋 AttendanceRewardTable.asset — 1 · 3 · 7일차를 물으면 젬 10 · 골드 1,000,000 · 젬 1,000이다(`[TestCase]` 세 경우)
+- [x] [정상 1] AttendanceRewardTableSO.Validate — 7줄이고 금액이 모두 0보다 크며 재화 종류가 골드나 젬이면 예외가 나지 않는다
+- [x] [정상 2] AttendanceRewardTableSO.GetReward — 기본 표에서 1일차를 물으면 젬 10을 돌려준다
+- [x] [정상 3] AttendanceRewardTableSO.GetReward — 기본 표에서 3일차를 물으면 골드 1,000,000을 돌려준다
+- [x] [정상 4] 기획 값 에셋 AttendanceRewardTable.asset — 검사하면 예외가 나지 않는다
+- [x] [정상 5] 기획 값 에셋 AttendanceRewardTable.asset — 1 · 3 · 7일차를 물으면 젬 10 · 골드 1,000,000 · 젬 1,000이다(`[TestCase]` 세 경우)
 
 ### 경계
-- [ ] [경계 1] AttendanceRewardTableSO.GetReward — 기본 표에서 마지막 칸 7일차를 물으면 젬 1,000을 돌려준다
-- [ ] [경계 2] AttendanceRewardTableSO.Validate — 6줄이면 「7줄」을 담은 InvalidOperationException이 난다
-- [ ] [경계 3] AttendanceRewardTableSO.Validate — 8줄이면 「7줄」을 담은 InvalidOperationException이 난다
-- [ ] [경계 4] AttendanceRewardTableSO.Validate — 줄이 하나도 없으면 「7줄」을 담은 InvalidOperationException이 난다
-- [ ] [경계 5] AttendanceRewardTableSO.GetReward — 0일차를 물으면 ArgumentOutOfRangeException이 난다
-- [ ] [경계 6] AttendanceRewardTableSO.GetReward — 8일차를 물으면 ArgumentOutOfRangeException이 난다
+- [x] [경계 1] AttendanceRewardTableSO.GetReward — 기본 표에서 마지막 칸 7일차를 물으면 젬 1,000을 돌려준다
+- [x] [경계 2] AttendanceRewardTableSO.Validate — 6줄이면 「7줄」을 담은 InvalidOperationException이 난다
+- [x] [경계 3] AttendanceRewardTableSO.Validate — 8줄이면 「7줄」을 담은 InvalidOperationException이 난다
+- [x] [경계 4] AttendanceRewardTableSO.Validate — 줄이 하나도 없으면 「7줄」을 담은 InvalidOperationException이 난다
+- [x] [경계 5] AttendanceRewardTableSO.GetReward — 0일차를 물으면 ArgumentOutOfRangeException이 난다
+- [x] [경계 6] AttendanceRewardTableSO.GetReward — 8일차를 물으면 ArgumentOutOfRangeException이 난다
 
 ### 예외
-- [ ] [예외 1] AttendanceRewardTableSO.Validate — 4일차 금액이 0이면 「4일차」를 담은 InvalidOperationException이 난다
-- [ ] [예외 2] AttendanceRewardTableSO.Validate — 3일차 금액이 음수(-5)면 「3일차」를 담은 InvalidOperationException이 난다
-- [ ] [예외 3] AttendanceRewardTableSO.Validate — 2일차 재화 종류가 정의되지 않은 값(5)이면 「2일차」를 담은 InvalidOperationException이 난다
-- [ ] [예외 4] AttendanceRewardTableSO.Validate — 2일차 재화 종류가 Count면 「2일차」를 담은 InvalidOperationException이 난다
-- [ ] [예외 5] AttendanceRewardTableSO.Validate — 6줄이면서 3일차 금액이 음수면 「7줄」과 「3일차」를 한 예외에 함께 담는다
+- [x] [예외 1] AttendanceRewardTableSO.Validate — 4일차 금액이 0이면 「4일차」를 담은 InvalidOperationException이 난다
+- [x] [예외 2] AttendanceRewardTableSO.Validate — 3일차 금액이 음수(-5)면 「3일차」를 담은 InvalidOperationException이 난다
+- [x] [예외 3] AttendanceRewardTableSO.Validate — 2일차 재화 종류가 정의되지 않은 값(5)이면 「2일차」를 담은 InvalidOperationException이 난다
+- [x] [예외 4] AttendanceRewardTableSO.Validate — 2일차 재화 종류가 Count면 「2일차」를 담은 InvalidOperationException이 난다
+- [x] [예외 5] AttendanceRewardTableSO.Validate — 6줄이면서 3일차 금액이 음수면 「7줄」과 「3일차」를 한 예외에 함께 담는다
 
 ## 3. 완료 조건 대조
 
