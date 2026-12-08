@@ -1,14 +1,14 @@
 ---
 name: tdd-red
-description: 승인된 테스트 시나리오(docs/features/{기능}/issue-{N}.md)를 실패하는 NUnit EditMode 테스트로 바꾼다. 시그니처대로 stub을 만들어 컴파일되게 하고, 새 테스트가 「구현이 없어서」 실패하는지 확인한다. "/tdd-red 1", "이슈 1 실패하는 테스트 만들어 줘" 같은 요청에 쓴다.
-argument-hint: "[이슈 번호] (예: 1, 또는 attendance 1)"
+description: 승인된 테스트 시나리오(docs/features/{기능}/issue-{N}.md)를 실패하는 NUnit EditMode 테스트로 바꾼다. 시그니처대로 stub을 만들어 컴파일되게 하고, 새 테스트가 「구현이 없어서」 실패하는지 확인한다. "/tdd-red fever 1", "/tdd-red attendance 2", "피버 이슈 1 실패하는 테스트 만들어 줘" 같은 요청에 쓴다.
+argument-hint: "[기능] [이슈 번호] (예: fever 1, attendance 2)"
 ---
 
 # 실패하는 테스트 만들기 (tdd-red)
 
 승인된 테스트 시나리오를 실패하는 테스트 코드로 바꾼다. TDD의 Red 단계다.
 
-입력: 이슈 번호 `$ARGUMENTS`
+입력: `[기능] 이슈번호` 꼴의 `$ARGUMENTS`
 
 ## 원칙
 
@@ -18,14 +18,14 @@ argument-hint: "[이슈 번호] (예: 1, 또는 attendance 1)"
   - 컴파일 오류로 테스트가 돌지도 않은 것
   - 테스트 코드가 잘못돼서 실패한 것
   - 구현 없이 처음부터 통과한 것. 아무것도 확인하지 않는 테스트이기 쉽다.
-- 시나리오가 승인되지 않았으면(`issue-{N}.md`의 상태가 시나리오 승인 대기) 시작하지 않고 `/test-scenarios {N}`을 먼저 마치라고 알린다.
+- 시나리오가 승인되지 않았으면(`issue-{N}.md`의 상태가 시나리오 승인 대기) 시작하지 않고 `/test-scenarios {기능} {N}`을 먼저 마치라고 알린다.
 
 ## 대상 찾기
 
 `test-scenarios` Skill과 같다.
-- `$ARGUMENTS`에서 이슈 번호(와 기능 이름)를 읽는다.
-- 기능 이름이 없으면 `docs/features/*/issue-{N}.md`를 찾는다. 여럿이면 어느 기능인지 묻는다.
-- 파일이 없으면 `/test-scenarios {N}`을 먼저 하라고 알리고 멈춘다.
+- `$ARGUMENTS`를 `[기능] 이슈번호`로 읽는다(예: `fever 1`, `attendance 2`). 기능 이름이 먼저 온다.
+- 기능 이름 없이 번호만 오면 `docs/features/*/` 폴더가 하나일 때만 그 기능을 쓴다. 여럿이면 어느 기능인지 모호하므로 시작하지 않고 멈춘다. 이유와 있는 기능 폴더 목록을 알리고, `{기능} {N}` 꼴로 다시 불러 달라고 한다.
+- `docs/features/{기능}/issue-{N}.md`가 없으면 `/test-scenarios {기능} {N}`을 먼저 하라고 알리고 멈춘다.
 
 ## 먼저 읽을 것
 

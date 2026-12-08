@@ -1,14 +1,14 @@
 ---
 name: tdd-refactor
-description: 테스트가 통과하는 상태를 지키면서 이번 이슈에서 만들거나 바꾼 코드의 구조를 고친다. 중복, 이름, 단일 책임, 불필요한 복잡도, 규칙 위반을 점검하고 승인받은 것만 하나씩 고친다. "/tdd-refactor 1", "이슈 1 리팩터링해 줘" 같은 요청에 쓴다.
-argument-hint: "[이슈 번호] (예: 1, 또는 attendance 1)"
+description: 테스트가 통과하는 상태를 지키면서 이번 이슈에서 만들거나 바꾼 코드의 구조를 고친다. 중복, 이름, 단일 책임, 불필요한 복잡도, 규칙 위반을 점검하고 승인받은 것만 하나씩 고친다. "/tdd-refactor fever 1", "/tdd-refactor attendance 2", "피버 이슈 1 리팩터링해 줘" 같은 요청에 쓴다.
+argument-hint: "[기능] [이슈 번호] (예: fever 1, attendance 2)"
 ---
 
 # 구조 고치기 (tdd-refactor)
 
 테스트가 통과하는 상태를 지키면서 코드 구조를 고친다. TDD의 Refactor 단계다.
 
-입력: 이슈 번호 `$ARGUMENTS`
+입력: `[기능] 이슈번호` 꼴의 `$ARGUMENTS`
 
 ## 원칙
 
@@ -22,9 +22,9 @@ argument-hint: "[이슈 번호] (예: 1, 또는 attendance 1)"
 ## 대상 찾기
 
 `tdd-red`, `tdd-green` Skill과 같다.
-- `$ARGUMENTS`에서 이슈 번호(와 기능 이름)를 읽는다.
-- 기능 이름이 없으면 `docs/features/*/issue-{N}.md`를 찾는다. 여럿이면 어느 기능인지 묻는다.
-- 파일이 없으면 `/test-scenarios {N}`부터 하라고 알리고 멈춘다.
+- `$ARGUMENTS`를 `[기능] 이슈번호`로 읽는다(예: `fever 1`, `attendance 2`). 기능 이름이 먼저 온다.
+- 기능 이름 없이 번호만 오면 `docs/features/*/` 폴더가 하나일 때만 그 기능을 쓴다. 여럿이면 어느 기능인지 모호하므로 시작하지 않고 멈춘다. 이유와 있는 기능 폴더 목록을 알리고, `{기능} {N}` 꼴로 다시 불러 달라고 한다.
+- `docs/features/{기능}/issue-{N}.md`가 없으면 `/test-scenarios {기능} {N}`부터 하라고 알리고 멈춘다.
 
 ## 순서
 
@@ -42,7 +42,7 @@ unity command test run --mode editor --json --no-banner --non-interactive --time
 ```
 
 - 테스트마다 JSON 한 줄(`fullName`, `status`, `message`)이 나온다.
-- **하나라도 실패하면 멈춘다.** 리팩터링은 초록 상태에서만 시작한다. 실패 목록을 보고하고 `/tdd-green {N}`을 먼저 하라고 알린다.
+- **하나라도 실패하면 멈춘다.** 리팩터링은 초록 상태에서만 시작한다. 실패 목록을 보고하고 `/tdd-green {기능} {N}`을 먼저 하라고 알린다.
 - 통과한 테스트 수를 적어 둔다. 고칠 때마다 이 수와 비교한다.
 - 코드를 바꾼 직후 `PIPELINE_UNREACHABLE`이 나오면 `unity status --json`으로 `"state": "ready"`를 확인하고 테스트만 다시 돌린다.
 - 결과가 오래 오지 않으면 Unity 창에 대화상자(씬 저장 확인 등)가 떠 있는지 사람에게 확인해 달라고 한다.
@@ -50,7 +50,7 @@ unity command test run --mode editor --json --no-banner --non-interactive --time
 ### 3. 이번 이슈에서 바뀐 파일 찾기
 
 - `git status --short`와 `git diff --name-only`로 아직 커밋하지 않은 변경을 본다.
-- 이슈 작업이 이미 커밋됐으면 그 커밋들도 본다. `git log --oneline`에서 이 이슈의 커밋(Red, Green, 화면 연결)을 고르고 `git diff --name-only {첫 커밋}^ HEAD`로 파일을 모은다. 어느 커밋이 이 이슈인지 확실하지 않으면 `issue-{N}.md` 「1. 시그니처」의 파일 목록과 맞춰 본다.
+- 이슈 작업이 이미 커밋됐으면 그 커밋들도 본다. `git log --oneline`에서 이 기능, 이 이슈의 커밋(Red, Green, 화면 연결. 메시지에 「{기능 한국어 이름} 이슈 {N}」이 든 것)을 고르고 `git diff --name-only {첫 커밋}^ HEAD`로 파일을 모은다. 어느 커밋이 이 이슈인지 확실하지 않으면 `docs/features/{기능}/issue-{N}.md` 「1. 시그니처」의 파일 목록과 맞춰 본다.
 - 대상은 `.cs` 파일만이다. 아래는 뺀다.
   - 테스트 파일(`Assets/01_Script/Tests/`)
   - 씬, 프리팹, 에셋, `.meta`
@@ -124,5 +124,5 @@ unity command test run --mode editor --json --no-banner --non-interactive --time
 
 ## 끝나면
 
-- 다음 이슈는 `/test-scenarios {N+1}`부터 시작한다.
+- 다음 이슈는 `/test-scenarios {기능} {N+1}`부터 시작한다.
 - 커밋은 사람이 맡길 때만 한다.

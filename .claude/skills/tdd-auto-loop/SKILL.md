@@ -1,14 +1,14 @@
 ---
 name: tdd-auto-loop
-description: 이슈 번호(또는 2-5 같은 범위)를 받아 시나리오 → Red → Green → 테스트 없는 구현(Manager 생명주기·UI 스크립트, EditMode 조건이 없는 이슈 포함) → 완료 조건 검증 → Refactor → 커밋을 사람에게 묻지 않고 끝까지 진행한다. 단계마다 서브에이전트를 따로 띄우고 결과는 JSON으로만 받는다. 화면 연결과 Play 확인도 Unity Editor MCP로 하고, 자동으로 확인할 수 없는 조건만 사람이 볼 목록으로 남긴다. "/tdd-auto-loop 2", "이슈 2~5 자동으로 돌려 줘" 같은 요청에 쓴다.
-argument-hint: "[이슈 번호 또는 범위] (예: 2, 2-5, attendance 2-5)"
+description: 기능 이름과 이슈 번호(또는 1-3 같은 범위)를 받아 시나리오 → Red → Green → 테스트 없는 구현(Manager 생명주기·UI 스크립트, EditMode 조건이 없는 이슈 포함) → 완료 조건 검증 → Refactor → 커밋을 사람에게 묻지 않고 끝까지 진행한다. 단계마다 서브에이전트를 따로 띄우고 결과는 JSON으로만 받는다. 화면 연결과 Play 확인도 Unity Editor MCP로 하고, 자동으로 확인할 수 없는 조건만 사람이 볼 목록으로 남긴다. "/tdd-auto-loop fever 1", "/tdd-auto-loop fever 1-3", "피버 이슈 1~3 자동으로 돌려 줘" 같은 요청에 쓴다.
+argument-hint: "[기능] [이슈 번호 또는 범위] (예: fever 1, fever 1-3, attendance 2)"
 ---
 
 # TDD 자율 루프 (tdd-auto-loop)
 
 이슈를 받아 TDD 이슈 사이클을 사람에게 묻지 않고 끝까지 진행한다. 화면 연결과 Play 확인도 Unity Editor MCP로 하고, 자동으로 확인할 수 없는 조건만 끝날 때 사람이 볼 목록으로 남긴다.
 
-입력: `$ARGUMENTS`
+입력: `[기능] 이슈번호` 또는 `[기능] 시작-끝` 꼴의 `$ARGUMENTS`
 
 ## TDD 이슈 사이클
 
@@ -27,9 +27,11 @@ argument-hint: "[이슈 번호 또는 범위] (예: 2, 2-5, attendance 2-5)"
 
 ## 입력 읽기
 
-- `2`: 이슈 2 하나를 돌린다.
-- `2-5`: 이슈 2, 3, 4, 5를 차례로 돌린다. 한 이슈가 STOP이면 거기서 멈추고 뒤 이슈는 시작하지 않는다.
-- `attendance 2-5`처럼 기능 이름이 오면 그 기능을 쓴다. 없으면 `docs/features/*/issues.md`를 찾는다. 하나뿐이면 그 기능을 쓰고, 여럿이면 입력이 모호하므로 시작하지 않고 끝낸다(아래 「끝날 때」에 이유를 적는다).
+- 기능 이름을 먼저, 이슈 번호를 뒤에 쓴다. 기능 이름은 `docs/features/` 아래 폴더 이름이다(예: `fever`, `attendance`). 그 폴더가 없으면 시작하지 않고 끝낸다.
+- `fever 1`: 피버 이슈 1 하나를 돌린다.
+- `fever 1-3`: 피버 이슈 1, 2, 3을 차례로 돌린다. 한 이슈가 STOP이면 거기서 멈추고 뒤 이슈는 시작하지 않는다.
+- 기능 이름 없이 번호만 오면(`2`, `2-5`) `docs/features/*/` 폴더가 하나일 때만 그 기능을 쓴다. 여럿이면 입력이 모호하므로 시작하지 않고 끝낸다(아래 「끝날 때」에 이유와 있는 기능 폴더 목록을 적는다).
+- 기능의 한국어 이름은 `docs/features/{기능}/issues.md` 제목(`# {한국어 이름} 이슈 목록`)에서 읽어 둔다. 커밋 메시지에 쓴다.
 - 번호를 읽을 수 없으면 시작하지 않고 끝낸다.
 
 ## 기본 동작
@@ -63,7 +65,7 @@ argument-hint: "[이슈 번호 또는 범위] (예: 2, 2-5, attendance 2-5)"
 ````text
 너는 tdd-auto-loop의 {단계} 단계를 맡는다.
 프로젝트 루트: C:\Users\skkug\CapybaraClicker
-대상: {기능} 이슈 {N}
+대상: {기능} 이슈 {N} (하위 Skill·에이전트의 입력 `$ARGUMENTS`는 `{기능} {N}`이다)
 먼저 {따르는 문서}를 읽고 그 순서를 따른다. CLAUDE.md와 .claude/rules/의 규칙도 지킨다.
 {단계별 추가 지시}
 
@@ -78,7 +80,7 @@ argument-hint: "[이슈 번호 또는 범위] (예: 2, 2-5, attendance 2-5)"
 - 출력은 정해진 JSON 한 블록만, 그 밖의 글은 쓰지 않는다.
 ````
 
-**「자율 모드」 세 줄은 모든 서브에이전트 요청 끝에 그대로 붙인다.**
+**「자율 모드」 세 줄은 모든 서브에이전트 요청 끝에 그대로 붙인다.** 「대상」 줄에는 입력에서 읽은 기능 이름을 늘 넣는다. 하위 Skill·에이전트가 기능을 다시 찾지 않게 하기 위해서다.
 
 ## 다시 하기
 
@@ -108,7 +110,7 @@ argument-hint: "[이슈 번호 또는 범위] (예: 2, 2-5, attendance 2-5)"
 - `git status --short`에 커밋하지 않은 변경이 없다.
   - **예외:** `Assets/06_Font/LilitaOne SDF.asset`, `Assets/06_Font/ONE-Mobile-POP SDF.asset`은 이 프로젝트에서 늘 바뀌어 있고 커밋하지 않는 파일이다. 이 두 줄은 무시한다.
 - 앞 이슈의 「만드는 것」이 지금 코드에 있는지는 시나리오 단계가 본다.
-- `issue-{N}.md`가 이미 있으면 STOP이다(이어서 할지 새로 쓸지는 사람이 정한다).
+- `docs/features/{기능}/issue-{N}.md`가 이미 있으면 STOP이다(이어서 할지 새로 쓸지는 사람이 정한다).
 - 이슈의 완료 조건을 EditMode 조건과 「Play로 확인」 조건으로 나눠 적어 둔다. EditMode 조건이 하나도 없으면 Red와 Green을 건너뛴다(아래 「EditMode 조건이 없는 이슈」).
 
 STOP 조건: 이슈가 없음, 완료 조건이 없음, 무시할 두 줄 밖의 변경이 있음, `issue-{N}.md`가 이미 있음.
@@ -247,7 +249,7 @@ JSON:
 단계별 추가 지시:
 - **연결:** 이슈의 「Unity 에디터 작업」과 3b단계의 `needs_wiring`을 Unity Editor에서 한다(씬 Hierarchy 묶음, 프리팹 자식 이름은 CLAUDE.md대로). 씬·프리팹을 저장한다. `.unity`, `.prefab`, `.asset` 파일을 텍스트로 직접 고치지 않는다.
 - **Play 확인:** 1단계의 `play_conditions`를 하나씩 Play 모드에서 확인한다. 게임은 `LoginScene`에서 시작한다.
-  - 상태 준비(PlayerPrefs 값 넣기, 로그인)는 `script_eval`이나 `runtime_simulate_pointer`로 한다. 로그인이 필요하면 테스트용 계정(`tdd-loop-{이슈}@test.local` 같은)으로 회원가입·로그인한다.
+  - 상태 준비(PlayerPrefs 값 넣기, 로그인)는 `script_eval`이나 `runtime_simulate_pointer`로 한다. 로그인이 필요하면 테스트용 계정(`tdd-loop-{기능}-{이슈}@test.local` 같은)으로 회원가입·로그인한다.
   - 「기기 날짜를 바꾼다」는 조건은, 저장된 마지막 수령 날짜를 하루 앞으로 당기는 것처럼 같은 판정을 내는 상태로 바꿔 확인해도 된다. 그렇게 했으면 `how`에 적는다.
   - 확인은 `capture_game_view` 화면, `gameobject_find`·`component_get_properties`로 읽은 상태(켜짐, 글자), `console_get` 로그로 한다. 근거를 `evidence`에 적는다.
   - 서버가 없거나, 실제 앱 백그라운드 전환처럼 Editor에서 만들 수 없는 조건은 `not_checkable`로 두고 이유를 적는다. 추측으로 `pass`를 주지 않는다.
@@ -283,7 +285,7 @@ JSON:
 
 ## 5단계. 완료 조건 검증
 
-`ac-verifier`로 띄운다(Green과 다른 서브에이전트). 단계별 추가 지시:
+`ac-verifier`로 띄운다(Green과 다른 서브에이전트). 입력으로 `{기능} {N}`을 넘긴다. 단계별 추가 지시:
 - 「Play로 확인」 조건은 코드가 있는지 보고, 4단계 Play 확인 결과(`pass` / `not_checkable`)를 `note`에 함께 적는다.
 - 코드 자체가 없거나 stub(`NotImplementedException`)이면 `code_exists`를 false로 하고 무엇이 빠졌는지 `note`에 적는다.
 - 이 루프에서는 Markdown 보고서 대신 아래 JSON만 돌려준다.
@@ -346,7 +348,7 @@ JSON:
    - 넣는 것: `docs/features/{기능}/issue-{N}.md`, 각 단계 JSON의 `test_files`, `stub_files`, `changed_files`에 나온 파일과 그 `.meta`, 그 파일들이 든 새 폴더의 `.meta`
    - 빼는 것: 글꼴 에셋 두 개, 위 목록에 없는 파일
    - 위 목록에 없는 변경이 남아 있으면 STOP이다(어디서 왔는지 모르는 변경).
-4. 커밋 메시지: `feat: 출석 이슈 {N} {이슈 제목}`. 끝에 attribution 줄을 붙인다(세션의 git 지침에 있는 `Co-Authored-By` 줄).
+4. 커밋 메시지: `feat: {기능 한국어 이름} 이슈 {N} {이슈 제목}`(예: `feat: 피버 모드 이슈 1 …`). 기능 한국어 이름은 「입력 읽기」에서 `issues.md` 제목으로 읽어 둔 것이다. 끝에 attribution 줄을 붙인다(세션의 git 지침에 있는 `Co-Authored-By` 줄).
 5. 커밋 해시를 진행 보고에 적는다.
 
 푸시는 하지 않는다.

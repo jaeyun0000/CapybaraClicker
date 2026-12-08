@@ -1,14 +1,14 @@
 ---
 name: tdd-green
-description: 실패하는 EditMode 테스트(tdd-red 결과)를 하나씩 통과시키는 최소 구현만 쓴다. 테스트 파일은 고치지 않고, 통과한 시나리오는 docs/features/{기능}/issue-{N}.md에서 [x]로 바꾼다. "/tdd-green 1", "이슈 1 테스트 통과시켜 줘" 같은 요청에 쓴다.
-argument-hint: "[이슈 번호] (예: 1, 또는 attendance 1)"
+description: 실패하는 EditMode 테스트(tdd-red 결과)를 하나씩 통과시키는 최소 구현만 쓴다. 테스트 파일은 고치지 않고, 통과한 시나리오는 docs/features/{기능}/issue-{N}.md에서 [x]로 바꾼다. "/tdd-green fever 1", "/tdd-green attendance 2", "피버 이슈 1 테스트 통과시켜 줘" 같은 요청에 쓴다.
+argument-hint: "[기능] [이슈 번호] (예: fever 1, attendance 2)"
 ---
 
 # 테스트 통과시키기 (tdd-green)
 
 실패하는 테스트를 통과시키는 최소 구현만 쓴다. TDD의 Green 단계다.
 
-입력: 이슈 번호 `$ARGUMENTS`
+입력: `[기능] 이슈번호` 꼴의 `$ARGUMENTS`
 
 ## 원칙
 
@@ -22,9 +22,9 @@ argument-hint: "[이슈 번호] (예: 1, 또는 attendance 1)"
 ## 대상 찾기
 
 `tdd-red` Skill과 같다.
-- `$ARGUMENTS`에서 이슈 번호(와 기능 이름)를 읽는다.
-- 기능 이름이 없으면 `docs/features/*/issue-{N}.md`를 찾는다. 여럿이면 어느 기능인지 묻는다.
-- 테스트 파일이 없으면 `/tdd-red {N}`을 먼저 하라고 알리고 멈춘다.
+- `$ARGUMENTS`를 `[기능] 이슈번호`로 읽는다(예: `fever 1`, `attendance 2`). 기능 이름이 먼저 온다.
+- 기능 이름 없이 번호만 오면 `docs/features/*/` 폴더가 하나일 때만 그 기능을 쓴다. 여럿이면 어느 기능인지 모호하므로 시작하지 않고 멈춘다. 이유와 있는 기능 폴더 목록을 알리고, `{기능} {N}` 꼴로 다시 불러 달라고 한다.
+- 테스트 파일이 없으면 `/tdd-red {기능} {N}`을 먼저 하라고 알리고 멈춘다.
 
 ## 먼저 읽을 것
 
