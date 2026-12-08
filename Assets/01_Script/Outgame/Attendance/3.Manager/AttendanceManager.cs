@@ -2,7 +2,7 @@ using System;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-// 출석 보상 표를 검사해 들고, 로그인한 계정의 출석 기록을 불러와 오늘 날짜로 판단하고, 수령을 기록·저장한 뒤 알리는 싱글톤 매니저.
+// 출석 보상 표를 검사해 들고, 로그인한 계정의 출석 기록을 불러와 오늘 날짜로 판단하고, 수령을 기록·저장한 뒤 알리며, 앱이 돌아오면 다시 판정하라고 알리는 싱글톤 매니저.
 public class AttendanceManager : SingletonBehaviour<AttendanceManager>
 {
     private const string LoginSceneName = "LoginScene";
@@ -13,7 +13,7 @@ public class AttendanceManager : SingletonBehaviour<AttendanceManager>
     private IDateProvider _dateProvider;
     private Attendance _attendance;
 
-    // 수령에 성공해 저장한 뒤 한 번 낸다.
+    // 수령에 성공해 저장한 뒤, 그리고 앱이 포커스를 되찾을 때 한 번 낸다.
     public event Action<IReadOnlyAttendance> OnAttendanceChanged;
 
     // 오늘 받을 수 있는지. 오늘 날짜는 _dateProvider로 채운다.
@@ -48,6 +48,18 @@ public class AttendanceManager : SingletonBehaviour<AttendanceManager>
         _attendance = new Attendance(0, null);
         Debug.LogWarning($"{name}: 로그인한 계정이 없어 LoginScene을 엽니다.");
         SceneManager.LoadScene(LoginSceneName);
+    }
+
+    private void OnApplicationFocus(bool hasFocus)
+    {
+        // 포커스를 잃을 때는 아무것도 하지 않는다.
+        if (!hasFocus)
+        {
+            return;
+        }
+
+        // 날짜가 바뀌었을 수 있으니 다시 판정하라고 알린다. 기록은 바뀌지 않았으므로 저장하지 않는다.
+        OnAttendanceChanged?.Invoke(_attendance);
     }
 
     public IReadOnlyAttendance Get()
