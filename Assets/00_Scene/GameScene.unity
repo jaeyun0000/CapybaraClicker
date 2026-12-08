@@ -119,6 +119,44 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
+--- !u!114 &27643639 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 2626016083489765560, guid: 051b09e61aec5014e80080ff26f87f11, type: 3}
+  m_PrefabInstance: {fileID: 1337403321}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1337403325}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+--- !u!114 &27643640 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 3517505003167448213, guid: 051b09e61aec5014e80080ff26f87f11, type: 3}
+  m_PrefabInstance: {fileID: 1337403321}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1337403327}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+--- !u!224 &27643641 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 8445457394968739122, guid: 051b09e61aec5014e80080ff26f87f11, type: 3}
+  m_PrefabInstance: {fileID: 1337403321}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &27643642 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 1076118213658756888, guid: 051b09e61aec5014e80080ff26f87f11, type: 3}
+  m_PrefabInstance: {fileID: 1337403321}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1337403348}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
 --- !u!1 &61916714
 GameObject:
   m_ObjectHideFlags: 0
@@ -389,6 +427,10 @@ MonoBehaviour:
   _coinImage: {fileID: 1337403337}
   _check: {fileID: 888455866}
   _highlight: {fileID: 888455867}
+  _checkPunchScale: 0.2
+  _checkPunchDuration: 0.15
+  _checkPunchVibrato: 5
+  _checkPunchElasticity: 0.5
 --- !u!1 &519420028
 GameObject:
   m_ObjectHideFlags: 0
@@ -626,6 +668,10 @@ MonoBehaviour:
   _coinImage: {fileID: 1337403331}
   _check: {fileID: 888455862}
   _highlight: {fileID: 888455863}
+  _checkPunchScale: 0.2
+  _checkPunchDuration: 0.15
+  _checkPunchVibrato: 5
+  _checkPunchElasticity: 0.5
 --- !u!1 &726756239
 GameObject:
   m_ObjectHideFlags: 0
@@ -1545,6 +1591,10 @@ MonoBehaviour:
   _coinImage: {fileID: 1337403343}
   _check: {fileID: 888455870}
   _highlight: {fileID: 888455871}
+  _checkPunchScale: 0.2
+  _checkPunchDuration: 0.15
+  _checkPunchVibrato: 5
+  _checkPunchElasticity: 0.5
 --- !u!1 &980713815 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 7668686390072262661, guid: 4148a10d4c4224a28b36666a1b36e393, type: 3}
@@ -1580,6 +1630,10 @@ MonoBehaviour:
   _coinImage: {fileID: 1337403334}
   _check: {fileID: 888455864}
   _highlight: {fileID: 888455865}
+  _checkPunchScale: 0.2
+  _checkPunchDuration: 0.15
+  _checkPunchVibrato: 5
+  _checkPunchElasticity: 0.5
 --- !u!114 &1139282893
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1596,6 +1650,10 @@ MonoBehaviour:
   _coinImage: {fileID: 1337403340}
   _check: {fileID: 888455868}
   _highlight: {fileID: 888455869}
+  _checkPunchScale: 0.2
+  _checkPunchDuration: 0.15
+  _checkPunchVibrato: 5
+  _checkPunchElasticity: 0.5
 --- !u!1 &1266714558
 GameObject:
   m_ObjectHideFlags: 0
@@ -2158,6 +2216,10 @@ MonoBehaviour:
   _coinImage: {fileID: 1337403346}
   _check: {fileID: 888455872}
   _highlight: {fileID: 888455873}
+  _checkPunchScale: 0.2
+  _checkPunchDuration: 0.15
+  _checkPunchVibrato: 5
+  _checkPunchElasticity: 0.5
 --- !u!114 &1337403351
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2188,6 +2250,15 @@ MonoBehaviour:
   _gemIcon: {fileID: 21300000, guid: eb46eede900d22f41a88c2a6c2b42730, type: 3}
   _messageText: {fileID: 888455859}
   _claimButton: {fileID: 1450817352}
+  _raysTransform: {fileID: 27643641}
+  _fadeImages:
+  - {fileID: 27643640}
+  - {fileID: 27643639}
+  - {fileID: 27643642}
+  _effectDuration: 0.8
+  _effectFadeInDuration: 0.2
+  _effectFadeOutDelay: 0.4
+  _raysRotation: 360
 --- !u!114 &1337403352
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2282,6 +2353,10 @@ MonoBehaviour:
   _coinImage: {fileID: 1337403326}
   _check: {fileID: 888455860}
   _highlight: {fileID: 888455861}
+  _checkPunchScale: 0.2
+  _checkPunchDuration: 0.15
+  _checkPunchVibrato: 5
+  _checkPunchElasticity: 0.5
 --- !u!114 &1450817352 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 1803354095880356334, guid: 051b09e61aec5014e80080ff26f87f11, type: 3}
