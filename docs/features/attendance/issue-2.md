@@ -406,3 +406,13 @@ Refactor에서 건너뛴 것:
 - [ ] Given 그 계정의 칸 수 값을 글자(`abc`) 같은 깨진 값으로 넣은 상태, When GameScene에 들어온다, Then Console에 경고 로그가 한 줄 나오고, 창에는 처음 상태(1일차 강조)가 보인다. (사람이 연결 필요)
 - [ ] Given 로그인하지 않고 GameScene을 바로 Play한 상태, When 시작한다, Then LoginScene으로 돌아간다. (`AccountManager.Email`이 로그아웃 상태에서 null인지도 함께 본다)
 - [ ] Given PlayerPrefs에 그 계정의 칸 수 3과 어제 날짜를 넣은 상태, When 출석 창을 연다, Then 1~3일차가 체크로 보이고, 4일차만 강조되며, 문구는 「오늘 출석 보상을 받으세요.」다. (사람이 연결 필요)
+
+### Play 확인 결과 (2026-12-08, 4단계 자동 실행)
+
+연결: GameScene의 `UI_AttendancePopup` 칸 7개의 `_check`·`_highlight`, 팝업의 `_messageText`. 컴포넌트가 프리팹 에셋이 아니라 씬의 프리팹 인스턴스에 붙어 있어서 씬에 연결했다. 테스트 계정은 `tdd-loop-2@test.local`이다.
+
+- [x] 출석 기록이 없는 계정 → 1일차만 강조, 체크 없음, 「오늘 출석 보상을 받으세요.」
+- [x] 칸 수 3 + 오늘 날짜 → 1~3일차 체크, 강조 없음, 「오늘 보상을 받았어요. 내일 또 오세요!」
+- [x] 칸 수 `abc` → 경고 한 줄, 1일차 강조
+- [x] 로그인 없이 GameScene Play → LoginScene으로 감(`AccountManager.Email`은 null)
+- [x] 칸 수 3 + 어제 날짜 → 1~3일차 체크, 4일차만 강조, 「오늘 출석 보상을 받으세요.」

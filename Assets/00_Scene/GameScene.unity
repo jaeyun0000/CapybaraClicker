@@ -387,6 +387,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UI_AttendanceSlot
   _dayText: {fileID: 1337403336}
   _coinImage: {fileID: 1337403337}
+  _check: {fileID: 888455866}
+  _highlight: {fileID: 888455867}
 --- !u!1 &519420028
 GameObject:
   m_ObjectHideFlags: 0
@@ -622,6 +624,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UI_AttendanceSlot
   _dayText: {fileID: 1337403330}
   _coinImage: {fileID: 1337403331}
+  _check: {fileID: 888455862}
+  _highlight: {fileID: 888455863}
 --- !u!1 &726756239
 GameObject:
   m_ObjectHideFlags: 0
@@ -1416,6 +1420,87 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UI_AttendanceButton
   _button: {fileID: 794044422}
   _popup: {fileID: 1337403351}
+--- !u!114 &888455859 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 5418394000826805190, guid: 051b09e61aec5014e80080ff26f87f11, type: 3}
+  m_PrefabInstance: {fileID: 1337403321}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
+--- !u!1 &888455860 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 2515634476213366687, guid: 051b09e61aec5014e80080ff26f87f11, type: 3}
+  m_PrefabInstance: {fileID: 1337403321}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &888455861 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8337093536027162986, guid: 051b09e61aec5014e80080ff26f87f11, type: 3}
+  m_PrefabInstance: {fileID: 1337403321}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &888455862 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 4529991664441290956, guid: 051b09e61aec5014e80080ff26f87f11, type: 3}
+  m_PrefabInstance: {fileID: 1337403321}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &888455863 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8036426712072092748, guid: 051b09e61aec5014e80080ff26f87f11, type: 3}
+  m_PrefabInstance: {fileID: 1337403321}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &888455864 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 491571072753483435, guid: 051b09e61aec5014e80080ff26f87f11, type: 3}
+  m_PrefabInstance: {fileID: 1337403321}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &888455865 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 2710947669530066531, guid: 051b09e61aec5014e80080ff26f87f11, type: 3}
+  m_PrefabInstance: {fileID: 1337403321}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &888455866 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 3545960024375413545, guid: 051b09e61aec5014e80080ff26f87f11, type: 3}
+  m_PrefabInstance: {fileID: 1337403321}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &888455867 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 227786356711267829, guid: 051b09e61aec5014e80080ff26f87f11, type: 3}
+  m_PrefabInstance: {fileID: 1337403321}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &888455868 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 6962033446622048323, guid: 051b09e61aec5014e80080ff26f87f11, type: 3}
+  m_PrefabInstance: {fileID: 1337403321}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &888455869 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 5577494708770463356, guid: 051b09e61aec5014e80080ff26f87f11, type: 3}
+  m_PrefabInstance: {fileID: 1337403321}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &888455870 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 1249242409777110732, guid: 051b09e61aec5014e80080ff26f87f11, type: 3}
+  m_PrefabInstance: {fileID: 1337403321}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &888455871 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 4766812194821520756, guid: 051b09e61aec5014e80080ff26f87f11, type: 3}
+  m_PrefabInstance: {fileID: 1337403321}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &888455872 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 3302908021246154972, guid: 051b09e61aec5014e80080ff26f87f11, type: 3}
+  m_PrefabInstance: {fileID: 1337403321}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &888455873 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 2345904187171976887, guid: 051b09e61aec5014e80080ff26f87f11, type: 3}
+  m_PrefabInstance: {fileID: 1337403321}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &918755103 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 5172437073193110396, guid: 4ced09bd9296043bdb27a59093ee7ae1, type: 3}
@@ -1452,6 +1537,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UI_AttendanceSlot
   _dayText: {fileID: 1337403342}
   _coinImage: {fileID: 1337403343}
+  _check: {fileID: 888455870}
+  _highlight: {fileID: 888455871}
 --- !u!1 &980713815 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 7668686390072262661, guid: 4148a10d4c4224a28b36666a1b36e393, type: 3}
@@ -1485,6 +1572,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UI_AttendanceSlot
   _dayText: {fileID: 1337403333}
   _coinImage: {fileID: 1337403334}
+  _check: {fileID: 888455864}
+  _highlight: {fileID: 888455865}
 --- !u!114 &1139282893
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1499,6 +1588,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UI_AttendanceSlot
   _dayText: {fileID: 1337403339}
   _coinImage: {fileID: 1337403340}
+  _check: {fileID: 888455868}
+  _highlight: {fileID: 888455869}
 --- !u!1 &1266714558
 GameObject:
   m_ObjectHideFlags: 0
@@ -2059,6 +2150,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UI_AttendanceSlot
   _dayText: {fileID: 1337403345}
   _coinImage: {fileID: 1337403346}
+  _check: {fileID: 888455872}
+  _highlight: {fileID: 888455873}
 --- !u!114 &1337403351
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2087,6 +2180,7 @@ MonoBehaviour:
   - {fileID: 1337403348}
   _goldIcon: {fileID: 21300000, guid: f7c6283846454684faffe7613c379088, type: 3}
   _gemIcon: {fileID: 21300000, guid: eb46eede900d22f41a88c2a6c2b42730, type: 3}
+  _messageText: {fileID: 888455859}
 --- !u!114 &1337403352
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2179,6 +2273,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UI_AttendanceSlot
   _dayText: {fileID: 1337403324}
   _coinImage: {fileID: 1337403326}
+  _check: {fileID: 888455860}
+  _highlight: {fileID: 888455861}
 --- !u!1 &1470351804
 GameObject:
   m_ObjectHideFlags: 0
