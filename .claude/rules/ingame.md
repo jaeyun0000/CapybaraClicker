@@ -11,3 +11,4 @@ paths:
 - 새 연출을 추가할 때는 `IFeedback` 구현 컴포넌트를 더하고 `Capybara`, `FeedbackContainer`, `IFeedback`을 고치지 않는다. 순서는 `add-feedback` Skill을 따른다.
 - 칠 때마다 생기는 연출 오브젝트(대미지 숫자, 클릭 이펙트)는 `ObjectPool`로 재사용한다.
 - 화면에 보이는 큰 숫자는 `ToFormattedString()`으로 적는다.
+- 화면을 눌러 인게임 오브젝트를 치는 입력 처리는 누른 자리가 UI 위인지 `EventSystem` 레이캐스트로 먼저 보고, UI 위이면 무시한다(창 뒤로 클릭이 새지 않게).
