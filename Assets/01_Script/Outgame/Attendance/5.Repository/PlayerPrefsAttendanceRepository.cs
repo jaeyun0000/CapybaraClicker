@@ -2,7 +2,7 @@ using System;
 using System.Globalization;
 using UnityEngine;
 
-// 출석 기록을 계정(이메일)마다 PlayerPrefs에서 읽는 일반 클래스.
+// 출석 기록을 계정(이메일)마다 PlayerPrefs에 저장하고 읽는 일반 클래스.
 public class PlayerPrefsAttendanceRepository : IAttendanceRepository
 {
     private const string ClaimedCountKey = "Attendance_ClaimedCount";
@@ -57,6 +57,32 @@ public class PlayerPrefsAttendanceRepository : IAttendanceRepository
 
         // 읽은 값으로 출석 기록을 만든다.
         return new Attendance(claimedCount, lastClaimDate);
+    }
+
+    public void Save(IReadOnlyAttendance attendance)
+    {
+        // 저장할 기록이 없으면 예외를 던진다.
+        if (attendance == null)
+        {
+            throw new ArgumentNullException(nameof(attendance), "저장할 출석 기록이 없습니다.");
+        }
+
+        // 칸 수를 저장한다.
+        PlayerPrefs.SetInt(GetKey(ClaimedCountKey), attendance.ClaimedCount);
+
+        // 날짜가 있으면 yyyy-MM-dd로 저장하고, 없으면 날짜 키를 지운다.
+        string dateKey = GetKey(LastClaimDateKey);
+        if (attendance.LastClaimDate.HasValue)
+        {
+            PlayerPrefs.SetString(dateKey, attendance.LastClaimDate.Value.ToString(DateFormat, CultureInfo.InvariantCulture));
+        }
+        else
+        {
+            PlayerPrefs.DeleteKey(dateKey);
+        }
+
+        // 디스크에 한 번 쓴다.
+        PlayerPrefs.Save();
     }
 
     // 키를 만드는 유일한 곳. 예: capy@clicker.dev_Attendance_ClaimedCount

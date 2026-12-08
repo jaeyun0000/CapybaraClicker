@@ -1,6 +1,6 @@
 using System;
 
-// 받은 칸 수와 마지막 수령 날짜를 들고, 오늘 날짜를 받아 받을 수 있는지·오늘 칸·칸 상태를 계산하는 출석 엔티티.
+// 받은 칸 수와 마지막 수령 날짜를 들고, 오늘 날짜를 받아 받을 수 있는지·오늘 칸·칸 상태를 계산하고 수령을 기록하는 출석 엔티티.
 public class Attendance : IReadOnlyAttendance
 {
     public int ClaimedCount { get; private set; }
@@ -58,5 +58,20 @@ public class Attendance : IReadOnlyAttendance
         }
 
         return day == ClaimedCount + 1 ? SlotState.Ready : SlotState.Wait;
+    }
+
+    // 오늘 받을 수 있으면 오늘 칸을 받은 것으로 기록한다.
+    public bool TryClaim(DateTime today)
+    {
+        // 오늘 받을 수 없으면 아무것도 바꾸지 않는다.
+        if (!CanClaim(today))
+        {
+            return false;
+        }
+
+        // 오늘 칸을 받은 칸 수로 하고, 마지막 수령 날짜를 오늘(날짜만)로 바꾼다.
+        ClaimedCount = GetTodayDay();
+        LastClaimDate = today.Date;
+        return true;
     }
 }

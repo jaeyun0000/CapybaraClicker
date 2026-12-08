@@ -2,7 +2,7 @@ using System;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-// 출석 보상 표를 검사해 들고, 로그인한 계정의 출석 기록을 불러와 오늘 날짜로 판단한 결과를 돌려주는 싱글톤 매니저.
+// 출석 보상 표를 검사해 들고, 로그인한 계정의 출석 기록을 불러와 오늘 날짜로 판단하고, 수령을 기록·저장한 뒤 알리는 싱글톤 매니저.
 public class AttendanceManager : SingletonBehaviour<AttendanceManager>
 {
     private const string LoginSceneName = "LoginScene";
@@ -12,6 +12,9 @@ public class AttendanceManager : SingletonBehaviour<AttendanceManager>
     private IAttendanceRepository _repository;
     private IDateProvider _dateProvider;
     private Attendance _attendance;
+
+    // 수령에 성공해 저장한 뒤 한 번 낸다.
+    public event Action<IReadOnlyAttendance> OnAttendanceChanged;
 
     // 오늘 받을 수 있는지. 오늘 날짜는 _dateProvider로 채운다.
     public bool CanClaim => _attendance.CanClaim(_dateProvider.Today);
@@ -63,5 +66,27 @@ public class AttendanceManager : SingletonBehaviour<AttendanceManager>
     {
         // 그 일차의 보상을 표에서 읽어 돌려준다.
         return _rewardTable.GetReward(day);
+    }
+
+    public Currency GetTodayReward()
+    {
+        // 오늘 받을 칸의 보상을 표에서 읽어 돌려준다.
+        return _rewardTable.GetReward(_attendance.GetTodayDay());
+    }
+
+    public bool TryClaim()
+    {
+        // 오늘 날짜로 수령을 기록한다. 이미 받았으면 저장도 알림도 없다.
+        if (!_attendance.TryClaim(_dateProvider.Today))
+        {
+            return false;
+        }
+
+        // 바뀐 기록을 저장한다(로그인 전이라 저장소가 없으면 저장하지 않는다).
+        _repository?.Save(_attendance);
+
+        // 출석 기록이 바뀌었음을 알린다.
+        OnAttendanceChanged?.Invoke(_attendance);
+        return true;
     }
 }

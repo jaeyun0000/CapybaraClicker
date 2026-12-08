@@ -362,4 +362,145 @@ public class AttendanceTests
         // 확인: 메시지에 「일차는 1~7이어야 합니다」가 있어야 한다.
         Assert.That(exception.Message, Does.Contain(DayRangeMessage));
     }
+
+    // 이슈 3 정상 1
+    [Test]
+    public void 처음_출석하는_상태에서_수령하면_성공하고_칸_수는_1_날짜는_그날이다()
+    {
+        // 준비: 0칸, 날짜 없는 출석을 만든다.
+        Attendance attendance = new Attendance(0, null);
+
+        // 실행: 12/10에 수령한다.
+        bool claimed = attendance.TryClaim(December(10));
+
+        // 확인: 성공하고 칸 수 1, 마지막 수령 날짜 12/10이어야 한다.
+        Assert.That(claimed, Is.True);
+        Assert.That(attendance.ClaimedCount, Is.EqualTo(1));
+        Assert.That(attendance.LastClaimDate, Is.EqualTo(December(10)));
+    }
+
+    // 이슈 3 정상 2
+    [Test]
+    public void 세_칸을_받고_며칠_지난_날에_수령하면_칸_수는_4_날짜는_그날이다()
+    {
+        // 준비: 3칸, 마지막 수령 12/10인 출석을 만든다.
+        Attendance attendance = new Attendance(3, December(10));
+
+        // 실행: 며칠 지난 12/15에 수령한다.
+        bool claimed = attendance.TryClaim(December(15));
+
+        // 확인: 성공하고 칸 수 4(1일차로 돌아가지 않음), 마지막 수령 날짜 12/15여야 한다.
+        Assert.That(claimed, Is.True);
+        Assert.That(attendance.ClaimedCount, Is.EqualTo(4));
+        Assert.That(attendance.LastClaimDate, Is.EqualTo(December(15)));
+    }
+
+    // 이슈 3 정상 3
+    [Test]
+    public void 여섯_칸을_받고_다음_날에_수령하면_칸_수는_7_날짜는_그날이다()
+    {
+        // 준비: 6칸, 마지막 수령 12/10인 출석을 만든다.
+        Attendance attendance = new Attendance(6, December(10));
+
+        // 실행: 다음 날 12/11에 수령한다.
+        bool claimed = attendance.TryClaim(December(11));
+
+        // 확인: 성공하고 칸 수 7, 마지막 수령 날짜 12/11이어야 한다.
+        Assert.That(claimed, Is.True);
+        Assert.That(attendance.ClaimedCount, Is.EqualTo(7));
+        Assert.That(attendance.LastClaimDate, Is.EqualTo(December(11)));
+    }
+
+    // 이슈 3 경계 1
+    [Test]
+    public void 여섯_칸을_받고_다음_날에_수령하면_그날은_일곱_칸_모두_Done이다()
+    {
+        // 준비: 6칸, 마지막 수령 12/10인 출석을 만든다.
+        Attendance attendance = new Attendance(6, December(10));
+
+        // 실행: 12/11에 수령한 뒤 12/11로 7칸의 상태를 읽는다.
+        attendance.TryClaim(December(11));
+        SlotState[] states = GetAllSlotStates(attendance, December(11));
+
+        // 확인: 일곱 칸 모두 Done이어야 한다.
+        Assert.That(states, Is.All.EqualTo(SlotState.Done));
+    }
+
+    // 이슈 3 경계 2
+    [Test]
+    public void 일곱_칸을_받고_다음_날에_수령하면_칸_수는_1이_된다()
+    {
+        // 준비: 7칸, 마지막 수령 12/10인 출석을 만든다.
+        Attendance attendance = new Attendance(7, December(10));
+
+        // 실행: 다음 날 12/11에 수령한다.
+        bool claimed = attendance.TryClaim(December(11));
+
+        // 확인: 성공하고 칸 수 1(새 바퀴), 마지막 수령 날짜 12/11이어야 한다.
+        Assert.That(claimed, Is.True);
+        Assert.That(attendance.ClaimedCount, Is.EqualTo(1));
+        Assert.That(attendance.LastClaimDate, Is.EqualTo(December(11)));
+    }
+
+    // 이슈 3 경계 3
+    [Test]
+    public void 시각이_있는_날에_수령하면_마지막_수령_날짜는_날짜만_남는다()
+    {
+        // 준비: 0칸, 날짜 없는 출석을 만든다.
+        Attendance attendance = new Attendance(0, null);
+
+        // 실행: 12/10 23:59에 수령한다.
+        attendance.TryClaim(December(10, 23, 59));
+
+        // 확인: 마지막 수령 날짜는 12/10 00:00이어야 한다.
+        Assert.That(attendance.LastClaimDate, Is.EqualTo(December(10)));
+    }
+
+    // 이슈 3 경계 4
+    [Test]
+    public void 마지막_수령보다_앞선_날에_수령하면_성공하고_날짜는_그날이다()
+    {
+        // 준비: 3칸, 마지막 수령 12/10인 출석을 만든다.
+        Attendance attendance = new Attendance(3, December(10));
+
+        // 실행: 앞선 날 12/5에 수령한다.
+        bool claimed = attendance.TryClaim(December(5));
+
+        // 확인: 성공하고 칸 수 4, 마지막 수령 날짜 12/5여야 한다(시계 조작은 막지 않는다).
+        Assert.That(claimed, Is.True);
+        Assert.That(attendance.ClaimedCount, Is.EqualTo(4));
+        Assert.That(attendance.LastClaimDate, Is.EqualTo(December(5)));
+    }
+
+    // 이슈 3 예외 1
+    [Test]
+    public void 오늘_이미_받았으면_수령은_실패하고_칸_수와_날짜는_그대로다()
+    {
+        // 준비: 1칸, 마지막 수령 12/10인 출석을 만든다.
+        Attendance attendance = new Attendance(1, December(10));
+
+        // 실행: 같은 날 12/10에 다시 수령한다.
+        bool claimed = attendance.TryClaim(December(10));
+
+        // 확인: 실패하고 칸 수 1, 마지막 수령 날짜 12/10 그대로여야 한다.
+        Assert.That(claimed, Is.False);
+        Assert.That(attendance.ClaimedCount, Is.EqualTo(1));
+        Assert.That(attendance.LastClaimDate, Is.EqualTo(December(10)));
+    }
+
+    // 이슈 3 예외 2
+    [Test]
+    public void 같은_날_두_번_수령하면_두_번째는_실패하고_칸_수는_1_그대로다()
+    {
+        // 준비: 0칸, 날짜 없는 출석을 12/10에 한 번 수령한다.
+        Attendance attendance = new Attendance(0, null);
+        attendance.TryClaim(December(10));
+
+        // 실행: 같은 12/10에 한 번 더 수령한다.
+        bool claimedAgain = attendance.TryClaim(December(10));
+
+        // 확인: 두 번째는 실패하고 칸 수 1 그대로여야 한다.
+        Assert.That(claimedAgain, Is.False);
+        Assert.That(attendance.ClaimedCount, Is.EqualTo(1));
+    }
 }

@@ -2181,6 +2181,7 @@ MonoBehaviour:
   _goldIcon: {fileID: 21300000, guid: f7c6283846454684faffe7613c379088, type: 3}
   _gemIcon: {fileID: 21300000, guid: eb46eede900d22f41a88c2a6c2b42730, type: 3}
   _messageText: {fileID: 888455859}
+  _claimButton: {fileID: 1450817352}
 --- !u!114 &1337403352
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2275,6 +2276,17 @@ MonoBehaviour:
   _coinImage: {fileID: 1337403326}
   _check: {fileID: 888455860}
   _highlight: {fileID: 888455861}
+--- !u!114 &1450817352 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 1803354095880356334, guid: 051b09e61aec5014e80080ff26f87f11, type: 3}
+  m_PrefabInstance: {fileID: 1337403321}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
 --- !u!1 &1470351804
 GameObject:
   m_ObjectHideFlags: 0
