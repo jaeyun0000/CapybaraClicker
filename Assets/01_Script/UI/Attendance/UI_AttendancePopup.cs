@@ -1,14 +1,19 @@
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-// 출석 창을 열고 닫으며, 켜질 때 연출을 끄고 7칸에 보상을 그리는 UI 클래스.
+// 출석 창을 열고 닫으며, 켜질 때 연출을 끄고 7칸에 보상과 칸 상태, 안내 문구를 그리는 UI 클래스.
 public class UI_AttendancePopup : MonoBehaviour
 {
+    private const string CanClaimMessage = "오늘 출석 보상을 받으세요.";
+    private const string ClaimedMessage = "오늘 보상을 받았어요. 내일 또 오세요!";
+
     [SerializeField] private UI_AttendanceSlot[] _slots;
     [SerializeField] private Button _closeButton;
     [SerializeField] private GameObject[] _effects;
     [SerializeField] private Sprite _goldIcon;
     [SerializeField] private Sprite _gemIcon;
+    [SerializeField] private TextMeshProUGUI _messageText;
 
     private void Awake()
     {
@@ -33,14 +38,18 @@ public class UI_AttendancePopup : MonoBehaviour
             effect.SetActive(false);
         }
 
-        // 7칸에 일차별 보상과 재화 아이콘을 그린다.
+        // 7칸에 일차별 보상과 재화 아이콘, 칸 상태를 그린다.
         for (int i = 0; i < _slots.Length; i++)
         {
             int day = i + 1;
             Currency reward = AttendanceManager.Instance.GetReward(day);
             Sprite icon = reward.Type == CurrencyType.Gold ? _goldIcon : _gemIcon;
             _slots[i].SetReward(day, reward, icon);
+            _slots[i].SetState(AttendanceManager.Instance.GetSlotState(day));
         }
+
+        // 오늘 받을 수 있는지에 따라 안내 문구를 고른다.
+        _messageText.text = AttendanceManager.Instance.CanClaim ? CanClaimMessage : ClaimedMessage;
     }
 
     public void Open()

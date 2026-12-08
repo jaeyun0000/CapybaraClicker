@@ -1,10 +1,20 @@
 using System;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
-// 출석 보상 표를 들고 시작할 때 검사하며, 칸의 보상을 돌려주는 싱글톤 매니저.
+// 출석 보상 표를 검사해 들고, 로그인한 계정의 출석 기록을 불러와 오늘 날짜로 판단한 결과를 돌려주는 싱글톤 매니저.
 public class AttendanceManager : SingletonBehaviour<AttendanceManager>
 {
+    private const string LoginSceneName = "LoginScene";
+
     [SerializeField] private AttendanceRewardTableSO _rewardTable;
+
+    private IAttendanceRepository _repository;
+    private IDateProvider _dateProvider;
+    private Attendance _attendance;
+
+    // 오늘 받을 수 있는지. 오늘 날짜는 _dateProvider로 채운다.
+    public bool CanClaim => _attendance.CanClaim(_dateProvider.Today);
 
     protected override void OnAwake()
     {
@@ -16,6 +26,37 @@ public class AttendanceManager : SingletonBehaviour<AttendanceManager>
 
         // 보상 표가 규칙에 맞는지 검사한다. 틀리면 예외가 그대로 올라간다.
         _rewardTable.Validate();
+
+        // 오늘 날짜는 기기 시계로 읽는다.
+        _dateProvider = new DeviceDateProvider();
+
+        // 로그인한 계정의 이메일을 읽는다.
+        string email = AccountManager.Instance != null ? AccountManager.Instance.Email : null;
+
+        // 로그인했으면 그 계정의 출석 기록을 불러온다.
+        if (email != null)
+        {
+            _repository = new PlayerPrefsAttendanceRepository(email);
+            _attendance = _repository.Load();
+            return;
+        }
+
+        // 로그인하지 않았으면 처음 상태로 두고 경고를 남긴 뒤 LoginScene을 연다.
+        _attendance = new Attendance(0, null);
+        Debug.LogWarning($"{name}: 로그인한 계정이 없어 LoginScene을 엽니다.");
+        SceneManager.LoadScene(LoginSceneName);
+    }
+
+    public IReadOnlyAttendance Get()
+    {
+        // 출석 기록을 읽기 전용으로 돌려준다.
+        return _attendance;
+    }
+
+    public SlotState GetSlotState(int day)
+    {
+        // 오늘 날짜를 채워 그 일차 칸의 상태를 묻는다.
+        return _attendance.GetSlotState(day, _dateProvider.Today);
     }
 
     public Currency GetReward(int day)
