@@ -7,6 +7,9 @@ public interface IReadOnlyFever
     // 지금 피버 중인지
     bool IsFever { get; }
 
+    // 피버가 끝날 때까지 남은 시간(초, 0 이상). 피버가 아니면 0
+    float RemainingTime { get; }
+
     // 게이지가 찬 정도(0~1)
     float GaugeRatio { get; }
 

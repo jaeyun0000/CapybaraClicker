@@ -31,14 +31,16 @@ public class UI_FeverGauge : MonoBehaviour
 
     private void Draw(IReadOnlyFever fever)
     {
-        // 게이지를 모은 만큼 평소 그림으로 채운다.
+        // 게이지를 비율만큼 채운다(피버 중이면 남은 시간 비율).
         _fill.fillAmount = fever.GaugeRatio;
-        _fill.sprite = _normalFillSprite;
 
-        // 찬 정도를 버림한 퍼센트 글자로 적는다.
-        _percentText.text = $"{Mathf.FloorToInt(fever.GaugeRatio * 100f)}%";
+        // 피버 중이면 피버 그림, 아니면 평소 그림으로 바꾼다.
+        _fill.sprite = fever.IsFever ? _feverFillSprite : _normalFillSprite;
 
-        // 피버가 아니므로 배너를 끈다.
-        _banner.SetActive(false);
+        // 피버 중이면 「MAX!」, 아니면 찬 정도를 버림한 퍼센트 글자로 적는다.
+        _percentText.text = fever.IsFever ? "MAX!" : $"{Mathf.FloorToInt(fever.GaugeRatio * 100f)}%";
+
+        // 피버 중일 때만 배너를 켠다.
+        _banner.SetActive(fever.IsFever);
     }
 }
