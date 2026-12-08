@@ -1,14 +1,14 @@
 using System;
 using UnityEngine;
 
-// 피버 기획 값을 검사해 피버 상태를 들고, 손 클릭을 모으면 알리며, 지금 대미지 배율을 내보내는 싱글톤 매니저.
+// 피버 기획 값을 검사해 피버 상태를 들고, 손 클릭과 흐른 시간으로 바뀐 상태를 알리며, 지금 대미지 배율을 내보내는 싱글톤 매니저.
 public class FeverManager : SingletonBehaviour<FeverManager>
 {
     [SerializeField] private FeverSpecSO _spec;
 
     private Fever _fever;
 
-    // 손 클릭이 모였을 때 낸다(이슈 3부터 피버 중 매 프레임에도 낸다).
+    // 손 클릭이 모였을 때, 피버 중 매 프레임, 피버가 끝나는 프레임에 낸다.
     public event Action<IReadOnlyFever> OnFeverChanged;
 
     // 지금 대미지에 곱할 값. 엔티티의 DamageMultiplier를 그대로 돌려준다
@@ -44,6 +44,18 @@ public class FeverManager : SingletonBehaviour<FeverManager>
         }
 
         // 모았으면 바뀐 상태를 알린다.
+        OnFeverChanged?.Invoke(_fever);
+    }
+
+    private void Update()
+    {
+        // 피버가 아니면 시간이 흘러도 바뀐 것이 없으니 알리지 않는다.
+        if (!_fever.Tick(Time.deltaTime))
+        {
+            return;
+        }
+
+        // 피버 중이거나 이번 프레임에 피버가 끝났으면 바뀐 상태를 알린다.
         OnFeverChanged?.Invoke(_fever);
     }
 }

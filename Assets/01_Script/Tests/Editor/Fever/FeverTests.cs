@@ -361,4 +361,261 @@ public class FeverTests
         Assert.That(fever.IsFever, Is.True);
         Assert.That(fever.DamageMultiplier, Is.EqualTo(DefaultDamageMultiplier));
     }
+
+    // 기본 기획 값으로 피버가 막 시작된 Fever를 만든다.
+    private Fever CreateStartedFever()
+    {
+        Fever fever = CreateDefaultFever();
+        AddClicks(fever, DefaultClicksToFever);
+        return fever;
+    }
+
+    // 피버가 막 시작된 Fever에서 4초, 6초를 흘려 피버가 끝난 Fever를 만든다.
+    private Fever CreateEndedFever()
+    {
+        Fever fever = CreateStartedFever();
+        fever.Tick(4f);
+        fever.Tick(6f);
+        return fever;
+    }
+
+    // 이슈 3 정상 1
+    [Test]
+    public void 피버가_막_시작된_Fever에서_Tick_4를_부르면_true를_돌려준다()
+    {
+        // 준비: 피버가 막 시작된 Fever를 만든다.
+        Fever fever = CreateStartedFever();
+
+        // 실행: 4초 흘린다.
+        bool ticked = fever.Tick(4f);
+
+        // 확인: 성공해야 한다.
+        Assert.That(ticked, Is.True);
+    }
+
+    // 이슈 3 정상 2
+    [Test]
+    public void 피버가_막_시작된_Fever에서_4초_흐르면_남은_시간_6_게이지_0점6이다()
+    {
+        // 준비: 피버가 막 시작된 Fever를 만든다.
+        Fever fever = CreateStartedFever();
+
+        // 실행: 4초 흘린다.
+        fever.Tick(4f);
+
+        // 확인: 남은 시간 6, 게이지 0.6이어야 한다.
+        Assert.That(fever.RemainingTime, Is.EqualTo(6f).Within(RatioTolerance));
+        Assert.That(fever.GaugeRatio, Is.EqualTo(0.6f).Within(RatioTolerance));
+    }
+
+    // 이슈 3 정상 3
+    [Test]
+    public void 피버가_막_시작된_Fever에서_4초_흐르면_피버이고_배율_2다()
+    {
+        // 준비: 피버가 막 시작된 Fever를 만든다.
+        Fever fever = CreateStartedFever();
+
+        // 실행: 4초 흘린다.
+        fever.Tick(4f);
+
+        // 확인: 아직 피버이고 배율 2여야 한다.
+        Assert.That(fever.IsFever, Is.True);
+        Assert.That(fever.DamageMultiplier, Is.EqualTo(DefaultDamageMultiplier));
+    }
+
+    // 이슈 3 정상 4
+    [Test]
+    public void 피버가_막_시작된_Fever에서_4초_이어서_6초_흐르면_피버가_끝나고_모두_처음_값이다()
+    {
+        // 준비: 피버가 막 시작된 Fever를 만든다.
+        Fever fever = CreateStartedFever();
+
+        // 실행: 4초, 이어서 6초 흘린다.
+        fever.Tick(4f);
+        fever.Tick(6f);
+
+        // 확인: 피버가 끝나고 남은 시간 0, 클릭 수 0, 게이지 0, 배율 1이어야 한다.
+        Assert.That(fever.IsFever, Is.False);
+        Assert.That(fever.RemainingTime, Is.EqualTo(0f));
+        Assert.That(fever.ClickCount, Is.EqualTo(0));
+        Assert.That(fever.GaugeRatio, Is.EqualTo(0f));
+        Assert.That(fever.DamageMultiplier, Is.EqualTo(1));
+    }
+
+    // 이슈 3 정상 5
+    [Test]
+    public void 피버가_끝난_Fever에서_1번_모으면_true를_돌려주고_클릭_수_1_게이지_30분의_1이다()
+    {
+        // 준비: 피버가 끝난 Fever를 만든다.
+        Fever fever = CreateEndedFever();
+
+        // 실행: 1번 모은다.
+        bool added = fever.AddClick();
+
+        // 확인: 성공하고 클릭 수 1, 게이지 1/30이어야 한다.
+        Assert.That(added, Is.True);
+        Assert.That(fever.ClickCount, Is.EqualTo(1));
+        Assert.That(fever.GaugeRatio, Is.EqualTo(1f / DefaultClicksToFever).Within(RatioTolerance));
+    }
+
+    // 이슈 3 정상 6
+    [Test]
+    public void 피버가_끝난_Fever에서_30번_모으면_피버이고_남은_시간_10이다()
+    {
+        // 준비: 피버가 끝난 Fever를 만든다.
+        Fever fever = CreateEndedFever();
+
+        // 실행: 30번 모은다.
+        AddClicks(fever, DefaultClicksToFever);
+
+        // 확인: 다시 피버가 시작되고 남은 시간 10이어야 한다.
+        Assert.That(fever.IsFever, Is.True);
+        Assert.That(fever.RemainingTime, Is.EqualTo(DefaultDuration).Within(RatioTolerance));
+    }
+
+    // 이슈 3 정상 7
+    [Test]
+    public void 시간_5인_기획_값으로_피버를_시작하고_2초_흐르면_남은_시간_3_게이지_0점6이다()
+    {
+        // 준비: 시간 5인 기획 값으로 피버를 시작한다.
+        Fever fever = new Fever(CreateSpec(DefaultClicksToFever, 5f, DefaultDamageMultiplier));
+        AddClicks(fever, DefaultClicksToFever);
+
+        // 실행: 2초 흘린다.
+        fever.Tick(2f);
+
+        // 확인: 남은 시간 3, 게이지 0.6이어야 한다.
+        Assert.That(fever.RemainingTime, Is.EqualTo(3f).Within(RatioTolerance));
+        Assert.That(fever.GaugeRatio, Is.EqualTo(0.6f).Within(RatioTolerance));
+    }
+
+    // 이슈 3 경계 1
+    [Test]
+    public void 피버가_막_시작된_Fever에서_Tick_4_뒤_남은_시간과_같은_Tick_6도_true를_돌려준다()
+    {
+        // 준비: 피버가 막 시작된 Fever에서 4초 흘린다.
+        Fever fever = CreateStartedFever();
+        fever.Tick(4f);
+
+        // 실행: 남은 시간과 같은 6초 흘린다.
+        bool ticked = fever.Tick(6f);
+
+        // 확인: 피버가 끝나는 호출도 성공해야 한다.
+        Assert.That(ticked, Is.True);
+    }
+
+    // 이슈 3 경계 2
+    [Test]
+    public void 피버가_막_시작된_Fever에서_한_번에_Tick_12를_부르면_true이고_피버_끝_남은_시간_0이다()
+    {
+        // 준비: 피버가 막 시작된 Fever를 만든다.
+        Fever fever = CreateStartedFever();
+
+        // 실행: 한 번에 12초 흘린다.
+        bool ticked = fever.Tick(12f);
+
+        // 확인: 성공하고 피버가 끝나며 남은 시간은 0 아래로 내려가지 않아야 한다.
+        Assert.That(ticked, Is.True);
+        Assert.That(fever.IsFever, Is.False);
+        Assert.That(fever.RemainingTime, Is.EqualTo(0f));
+    }
+
+    // 이슈 3 경계 3
+    [Test]
+    public void 피버가_막_시작된_Fever에서_Tick_0을_부르면_true이고_남은_시간_10_피버_그대로다()
+    {
+        // 준비: 피버가 막 시작된 Fever를 만든다.
+        Fever fever = CreateStartedFever();
+
+        // 실행: 0초 흘린다.
+        bool ticked = fever.Tick(0f);
+
+        // 확인: 성공하고 남은 시간 10, 피버 그대로여야 한다.
+        Assert.That(ticked, Is.True);
+        Assert.That(fever.RemainingTime, Is.EqualTo(DefaultDuration).Within(RatioTolerance));
+        Assert.That(fever.IsFever, Is.True);
+    }
+
+    // 이슈 3 경계 4
+    [Test]
+    public void 피버가_끝난_Fever에서_29번_모으면_클릭_수_29_피버_아님_배율_1이다()
+    {
+        // 준비: 피버가 끝난 Fever를 만든다.
+        Fever fever = CreateEndedFever();
+
+        // 실행: 29번 모은다.
+        AddClicks(fever, DefaultClicksToFever - 1);
+
+        // 확인: 0부터 다시 모아 클릭 수 29, 피버 아님, 배율 1이어야 한다.
+        Assert.That(fever.ClickCount, Is.EqualTo(DefaultClicksToFever - 1));
+        Assert.That(fever.IsFever, Is.False);
+        Assert.That(fever.DamageMultiplier, Is.EqualTo(1));
+    }
+
+    // 이슈 3 예외 1
+    [Test]
+    public void 손_클릭을_15번_모은_Fever에서_Tick_5를_부르면_false를_돌려준다()
+    {
+        // 준비: 15번 모은 Fever를 만든다.
+        Fever fever = CreateDefaultFever();
+        AddClicks(fever, 15);
+
+        // 실행: 5초 흘린다.
+        bool ticked = fever.Tick(5f);
+
+        // 확인: 피버가 아니므로 실패해야 한다.
+        Assert.That(ticked, Is.False);
+    }
+
+    // 이슈 3 예외 2
+    [Test]
+    public void 손_클릭을_15번_모은_Fever에서_5초_흘러도_상태는_그대로다()
+    {
+        // 준비: 15번 모은 Fever를 만든다.
+        Fever fever = CreateDefaultFever();
+        AddClicks(fever, 15);
+
+        // 실행: 5초 흘린다.
+        fever.Tick(5f);
+
+        // 확인: 클릭 수 15, 게이지 0.5, 피버 아님, 남은 시간 0 그대로여야 한다.
+        Assert.That(fever.ClickCount, Is.EqualTo(15));
+        Assert.That(fever.GaugeRatio, Is.EqualTo(0.5f).Within(RatioTolerance));
+        Assert.That(fever.IsFever, Is.False);
+        Assert.That(fever.RemainingTime, Is.EqualTo(0f));
+    }
+
+    // 이슈 3 예외 3
+    [Test]
+    public void 새_Fever에서_Tick_5를_부르면_false이고_상태는_그대로다()
+    {
+        // 준비: 새 Fever를 만든다.
+        Fever fever = CreateDefaultFever();
+
+        // 실행: 5초 흘린다.
+        bool ticked = fever.Tick(5f);
+
+        // 확인: 실패하고 클릭 수 0, 게이지 0, 남은 시간 0 그대로여야 한다.
+        Assert.That(ticked, Is.False);
+        Assert.That(fever.ClickCount, Is.EqualTo(0));
+        Assert.That(fever.GaugeRatio, Is.EqualTo(0f));
+        Assert.That(fever.RemainingTime, Is.EqualTo(0f));
+    }
+
+    // 이슈 3 예외 4
+    [Test]
+    public void 피버가_끝난_Fever에서_Tick_3을_부르면_false이고_상태는_그대로다()
+    {
+        // 준비: 피버가 끝난 Fever를 만든다.
+        Fever fever = CreateEndedFever();
+
+        // 실행: 3초 흘린다.
+        bool ticked = fever.Tick(3f);
+
+        // 확인: 실패하고 클릭 수 0, 남은 시간 0, 피버 아님 그대로여야 한다.
+        Assert.That(ticked, Is.False);
+        Assert.That(fever.ClickCount, Is.EqualTo(0));
+        Assert.That(fever.RemainingTime, Is.EqualTo(0f));
+        Assert.That(fever.IsFever, Is.False);
+    }
 }
