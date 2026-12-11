@@ -235,6 +235,9 @@ GameObject:
   - component: {fileID: 270801934}
   - component: {fileID: 270801933}
   - component: {fileID: 270801932}
+  - component: {fileID: 270801937}
+  - component: {fileID: 270801936}
+  - component: {fileID: 270801935}
   m_Layer: 0
   m_Name: WebRequestPractice
   m_TagString: Untagged
@@ -264,7 +267,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 270801928}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 69fadaed172377a4d851db6d6f0fc7c5, type: 3}
   m_Name: 
@@ -277,7 +280,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 270801928}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 56ed446e766ae474ea52f34bad600f1c, type: 3}
   m_Name: 
@@ -291,7 +294,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 270801928}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 6f33c1092c826424c83b63b0d8f297e6, type: 3}
   m_Name: 
@@ -304,7 +307,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 270801928}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 79801049f44c17544a155eeca7c4b56d, type: 3}
   m_Name: 
@@ -317,7 +320,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 270801928}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 830329d19509afc45abe1ce66ed4289e, type: 3}
   m_Name: 
@@ -326,6 +329,43 @@ MonoBehaviour:
   _operation: add
   _number1: 1
   _number2: 2
+--- !u!114 &270801935
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 270801928}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b7afe71eea5b9944b9fb50be3d420bbd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ServerApiPractice
+--- !u!114 &270801936
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 270801928}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3179a5331a80d594997e76eb2adac289, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UniTaskRequestPractice
+  _url: https://www.google.com/humans.txt
+--- !u!114 &270801937
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 270801928}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fd4340b615d2cbe43bf11dbfa9c42e3b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UniTaskDelayPractice
 --- !u!1 &527414701
 GameObject:
   m_ObjectHideFlags: 0
