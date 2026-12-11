@@ -232,6 +232,9 @@ GameObject:
   - component: {fileID: 270801929}
   - component: {fileID: 270801930}
   - component: {fileID: 270801931}
+  - component: {fileID: 270801934}
+  - component: {fileID: 270801933}
+  - component: {fileID: 270801932}
   m_Layer: 0
   m_Name: WebRequestPractice
   m_TagString: Untagged
@@ -279,8 +282,50 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 56ed446e766ae474ea52f34bad600f1c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ImageRequestPractice
-  _url: https://www.google.com/images/branding/googlelogo/2x/googlelogo_color_272x92dp.png
+  _url: http://127.0.0.1:8000/image/duck
   _rawImage: {fileID: 1848223407}
+--- !u!114 &270801932
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 270801928}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6f33c1092c826424c83b63b0d8f297e6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TimeRequestPractice
+  _url: http://127.0.0.1:8000/time
+--- !u!114 &270801933
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 270801928}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 79801049f44c17544a155eeca7c4b56d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RewardRequestPractice
+  _url: http://127.0.0.1:8000/tables/attendance_reward
+--- !u!114 &270801934
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 270801928}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 830329d19509afc45abe1ce66ed4289e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CalcRequestPractice
+  _baseUrl: http://127.0.0.1:8000
+  _operation: add
+  _number1: 1
+  _number2: 2
 --- !u!1 &527414701
 GameObject:
   m_ObjectHideFlags: 0
