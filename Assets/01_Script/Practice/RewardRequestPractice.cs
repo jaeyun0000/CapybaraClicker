@@ -27,14 +27,11 @@ public class RewardRequestPractice : MonoBehaviour
             yield break;
         }
 
-        // JsonUtility는 맨 바깥이 목록인 JSON을 읽지 못하므로 {"rewards": …}로 감싼다
-        string json = $"{{\"rewards\":{request.downloadHandler.text}}}";
-
-        // 받은 JSON을 C# 객체로 바꾼다
-        AttendanceRewardJsonTable table = JsonUtility.FromJson<AttendanceRewardJsonTable>(json);
+        // 받은 JSON을 C# 객체로 바꾼다. 서버가 목록을 rewards라는 이름으로 감싸 보낸다
+        AttendanceRewardTableDTO table = JsonUtility.FromJson<AttendanceRewardTableDTO>(request.downloadHandler.text);
 
         // 칸의 순서가 아니라 이름으로 값을 꺼낸다
-        foreach (AttendanceRewardJson reward in table.rewards)
+        foreach (AttendanceRewardDTO reward in table.rewards)
         {
             Debug.Log($"{reward.day}일차 보상: {reward.type} {reward.amount}");
         }

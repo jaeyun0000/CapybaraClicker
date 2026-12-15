@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Cysharp.Threading.Tasks;
 using TMPro;
 using UnityEngine;
@@ -58,8 +59,13 @@ public class UI_Calculate : MonoBehaviour
 
         // 서버에 계산을 요청하고 답이 올 때까지 기다린다
         _resultText.text = "계산 중...";
-        string path = $"/{type.ToString().ToLower()}?number1={number1}&number2={number2}";
-        ServerResponse response = await ServerApi.GetAsync(path);
+        Dictionary<string, string> parameters = new Dictionary<string, string>
+        {
+            { "number1", number1.ToString() },
+            { "number2", number2.ToString() }
+        };
+        string path = $"/{type.ToString().ToLowerInvariant()}";
+        ServerResponse response = await ServerApi.GetAsync(path, parameters);
 
         // 서버에 닿지 못했으면 안내한다
         if (response.StatusCode == 0)
