@@ -733,6 +733,7 @@ GameObject:
   - component: {fileID: 270801937}
   - component: {fileID: 270801936}
   - component: {fileID: 270801935}
+  - component: {fileID: 270801938}
   m_Layer: 0
   m_Name: WebRequestPractice
   m_TagString: Untagged
@@ -831,7 +832,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 270801928}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: b7afe71eea5b9944b9fb50be3d420bbd, type: 3}
   m_Name: 
@@ -861,6 +862,21 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fd4340b615d2cbe43bf11dbfa9c42e3b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UniTaskDelayPractice
+--- !u!114 &270801938
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 270801928}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b854968b5b5ec384ea49924b1be58562, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AccountRequestPractice
+  _path: /auth/register
+  _email: frog@example.com
+  _password: Frog1234!
 --- !u!1 &407921481
 GameObject:
   m_ObjectHideFlags: 0
