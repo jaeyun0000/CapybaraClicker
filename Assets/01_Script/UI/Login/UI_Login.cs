@@ -13,6 +13,9 @@ public class UI_Login : MonoBehaviour
     // Unity는 씬 불러오기를 0.9까지 진행한 뒤 활성화하므로 이 값으로 나눠 0~1로 맞춘다.
     private const float LoadProgressMax = 0.9f;
 
+    private const string LoadingDataMessage = "진행 데이터를 불러오는 중입니다...";
+    private const string LoadFailMessage = "서버에 연결하지 못했습니다. 다시 눌러 주세요.";
+
     [SerializeField] private TMP_InputField _emailInputField;
     [SerializeField] private TMP_InputField _passwordInputField;
     [SerializeField] private TextMeshProUGUI _messageText;
@@ -114,9 +117,8 @@ public class UI_Login : MonoBehaviour
             return;
         }
 
-        // 답을 기다리는 동안 버튼을 다시 누르거나 입력 칸이 버튼을 다시 켜지 않게 한다.
-        _isLoading = true;
-        _loginButton.interactable = false;
+        // 답을 기다리는 동안 버튼과 입력 칸을 모두 막아 다른 것을 누르지 못하게 한다.
+        SetLoading(true);
 
         // 두 칸의 글자를 유스케이스에 넘겨 가입 또는 로그인을 하고, 답을 기다린다.
         AuthResult result = await _logInOrRegisterUseCase.Execute(_emailInputField.text, _passwordInputField.text);
@@ -127,19 +129,17 @@ public class UI_Login : MonoBehaviour
             return;
         }
 
-        // 실패하면 이유를 안내 글에 보여 주고 로그인 버튼을 다시 켠다.
+        // 실패하면 버튼과 입력 칸을 다시 켜고 이유를 안내 글에 보여 준다.
         if (!result.IsSuccess)
         {
-            _isLoading = false;
-            _loginButton.interactable = true;
+            SetLoading(false);
             _messageText.text = ToFailMessage(result.FailReason);
             return;
         }
 
-        // 성공하면 로그인한 이메일을 안내 글과 Console에 남긴다.
-        string message = $"로그인 성공! {AccountManager.Instance.Email}";
-        _messageText.text = message;
-        Debug.Log(message);
+        // 성공하면 로그인한 이메일을 Console에 남기고, 데이터를 불러오는 중이라고 안내한다.
+        Debug.Log($"로그인 성공! {AccountManager.Instance.Email}");
+        _messageText.text = LoadingDataMessage;
 
         // GameScene의 매니저들이 바로 읽을 수 있게, 씬을 열기 전에 진행 데이터를 서버에서 한 번에 받는다.
         try
@@ -148,16 +148,16 @@ public class UI_Login : MonoBehaviour
         }
         catch (InvalidOperationException exception)
         {
-            // 받지 못하면 GameScene을 열지 않고 안내 글을 보여 주며 로그인 버튼을 다시 켠다.
+            // 여러 번 다시 시도해도 받지 못하면 GameScene을 열지 않는다.
             Debug.LogWarning(exception.Message);
             if (this == null)
             {
                 return;
             }
 
-            _isLoading = false;
-            _loginButton.interactable = true;
-            _messageText.text = "진행 데이터를 불러오지 못했습니다.";
+            // 앱을 끄는 대신 버튼과 입력 칸을 다시 켜고, 잠시 뒤 다시 눌러 보라고 안내한다.
+            SetLoading(false);
+            _messageText.text = LoadFailMessage;
             return;
         }
 
@@ -173,9 +173,8 @@ public class UI_Login : MonoBehaviour
 
     private IEnumerator LoadGameSceneRoutine()
     {
-        // 불러오는 중임을 표시하고 버튼을 막아 두 번 불러오지 않게 한다.
-        _isLoading = true;
-        _loginButton.interactable = false;
+        // 불러오는 중임을 표시하고 버튼과 입력 칸을 막아 두 번 불러오지 않게 한다.
+        SetLoading(true);
 
         // 로그인 화면을 끄고 로딩 화면을 켠다.
         _loginPanel.SetActive(false);
@@ -193,6 +192,17 @@ public class UI_Login : MonoBehaviour
             SetProgress(Mathf.Clamp01(operation.progress / LoadProgressMax));
             yield return null;
         }
+    }
+
+    private void SetLoading(bool isLoading)
+    {
+        // 기다리는 중인지 적고, 그동안 입력 칸을 막는다.
+        _isLoading = isLoading;
+        _emailInputField.interactable = !isLoading;
+        _passwordInputField.interactable = !isLoading;
+
+        // 기다리는 중이면 버튼을 끄고, 끝났으면 지금 글자가 명세를 지킬 때만 켠다.
+        _loginButton.interactable = !isLoading && _logInOrRegisterUseCase.CanExecute(_emailInputField.text, _passwordInputField.text);
     }
 
     private void SetProgress(float progress)

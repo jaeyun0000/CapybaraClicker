@@ -1,6 +1,7 @@
 using Cysharp.Threading.Tasks;
 
 // 로그인 화면에서 진행 데이터를 서버에서 한 번에 받아 저장소를 만들고, 씬이 바뀌어도 남아 재화·업그레이드 매니저에 같은 저장소를 넘기는 싱글톤 클래스.
+// 앱이 뒤로 가거나 꺼질 때는 모아 둔 변경을 바로 보낸다.
 public class PlayerDataManager : SingletonBehaviour<PlayerDataManager>
 {
     private ServerPlayerDataRepository _repository;
@@ -15,14 +16,29 @@ public class PlayerDataManager : SingletonBehaviour<PlayerDataManager>
         DontDestroyOnLoad(gameObject);
     }
 
+    private void OnApplicationPause(bool isPaused)
+    {
+        // 앱이 뒤로 가면 다시 돌아온다는 보장이 없으므로 모아 둔 변경을 바로 보낸다.
+        if (isPaused)
+        {
+            _repository?.SaveNow();
+        }
+    }
+
+    private void OnApplicationQuit()
+    {
+        // 앱이 꺼지기 전에 모아 둔 변경을 보내 본다.
+        _repository?.SaveNow();
+    }
+
     public async UniTask LoadAsync()
     {
-        // 데이터를 모두 읽은 뒤에야 저장소를 바꾼다. 실패하면 예외가 그대로 올라간다.
+        // 데이터를 모두 읽은 뒤에야 저장소를 바꾼다. 몇 번 다시 시도해도 실패하면 예외가 그대로 올라간다.
         ServerPlayerDataRepository repository = new ServerPlayerDataRepository();
-        await repository.LoadAsync();
+        await repository.LoadAsync(destroyCancellationToken);
         _repository = repository;
 
-        // 골드처럼 모아 두는 변경을 정해 둔 간격마다 보낸다. 이 오브젝트가 사라지면 멈춘다.
-        _repository.RunPeriodicSaveAsync(destroyCancellationToken).Forget();
+        // 바뀐 값을 알맞은 때에 보내는 자동 저장을 시작한다. 이 오브젝트가 사라지면 멈춘다.
+        _repository.RunAutoSaveAsync(destroyCancellationToken).Forget();
     }
 }
