@@ -23,6 +23,61 @@ public class AttendanceRewardTableDtoTests
         return JsonUtility.FromJson<AttendanceRewardTableDTO>(ServerJson);
     }
 
+    // 서버가 보내는 출석 보상 CSV와 같은 글자.
+    private const string ServerCsv =
+        "day,type,amount\n" +
+        "1,Gold,100\n" +
+        "2,Gold,100\n" +
+        "3,Gem,5\n" +
+        "4,Gold,100\n" +
+        "5,Gold,100\n" +
+        "6,Gem,5\n" +
+        "7,Gem,100\n";
+
+    [Test]
+    public void 서버_CSV로_만든_표는_일차별_보상을_돌려준다()
+    {
+        // 서버 CSV를 CsvHelper로 읽어 표를 만든다.
+        AttendanceRewardTableDTO dto = AttendanceRewardTableDTO.FromCsv(ServerCsv);
+        AttendanceRewardTable table = new AttendanceRewardTable(dto.rewards, "서버");
+
+        // 7줄을 읽었고, 1일차는 골드 100, 3일차는 젬 5, 7일차는 젬 100이다.
+        Assert.That(dto.rewards.Count, Is.EqualTo(7));
+        Assert.That(table.GetReward(1), Is.EqualTo(new Currency(CurrencyType.Gold, 100)));
+        Assert.That(table.GetReward(3), Is.EqualTo(new Currency(CurrencyType.Gem, 5)));
+        Assert.That(table.GetReward(7), Is.EqualTo(new Currency(CurrencyType.Gem, 100)));
+    }
+
+    [Test]
+    public void CSV_앞의_BOM과_칸_공백은_무시한다()
+    {
+        // 맨 앞에 BOM이 붙고 칸 앞뒤에 공백이 있는 CSV를 읽는다.
+        AttendanceRewardTableDTO dto = AttendanceRewardTableDTO.FromCsv("﻿" + ServerCsv.Replace(",", " , "));
+
+        // 그래도 1일차는 골드 100으로 읽힌다.
+        AttendanceRewardTable table = new AttendanceRewardTable(dto.rewards, "서버");
+        Assert.That(table.GetReward(1), Is.EqualTo(new Currency(CurrencyType.Gold, 100)));
+    }
+
+    [Test]
+    public void 금액_칸에_글자가_있으면_InvalidOperationException을_던진다()
+    {
+        // 3일차 금액을 글자로 바꾼다.
+        string csv = ServerCsv.Replace("3,Gem,5", "3,Gem,many");
+
+        // CSV를 읽지 못했다는 예외가 난다.
+        InvalidOperationException exception = Assert.Throws<InvalidOperationException>(() => AttendanceRewardTableDTO.FromCsv(csv));
+        Assert.That(exception.Message, Does.Contain("CSV"));
+    }
+
+    [Test]
+    public void 머리줄이_없으면_InvalidOperationException을_던진다()
+    {
+        // 머리줄을 뺀 CSV를 읽으면 예외가 난다.
+        string csv = ServerCsv.Replace("day,type,amount\n", string.Empty);
+        Assert.Throws<InvalidOperationException>(() => AttendanceRewardTableDTO.FromCsv(csv));
+    }
+
     [Test]
     public void 서버_JSON으로_만든_표는_일차별_보상을_돌려준다()
     {

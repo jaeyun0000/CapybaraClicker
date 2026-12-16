@@ -3,11 +3,11 @@ using Cysharp.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-// 출석 보상 표를 SO로 먼저 들고 서버에서 받으면 바꿔 들며, 로그인한 계정의 출석 기록을 불러와 오늘 날짜로 판단하고, 수령을 기록·저장한 뒤 알리며, 앱이 돌아오면 다시 판정하라고 알리는 싱글톤 매니저.
+// 출석 보상 표를 SO로 먼저 들고 서버의 CSV를 받으면 바꿔 들며, 로그인한 계정의 출석 기록을 불러와 오늘 날짜로 판단하고, 수령을 기록·저장한 뒤 알리며, 앱이 돌아오면 다시 판정하라고 알리는 싱글톤 매니저.
 public class AttendanceManager : SingletonBehaviour<AttendanceManager>
 {
     private const string LoginSceneName = "LoginScene";
-    private const string RewardTablePath = "/tables/attendance_reward";
+    private const string RewardTablePath = "/tables/attendance_reward.csv";
     private const string ServerRewardSourceName = "서버";
     private const string FallbackWarning = "SO의 출석 보상을 그대로 씁니다.";
 
@@ -130,8 +130,8 @@ public class AttendanceManager : SingletonBehaviour<AttendanceManager>
 
         try
         {
-            // 받은 JSON을 DTO로 읽는다. 읽지 못하면 예외가 난다.
-            AttendanceRewardTableDTO dto = JsonUtility.FromJson<AttendanceRewardTableDTO>(response.Body);
+            // 받은 CSV를 DTO로 읽는다. 읽지 못하면 예외가 난다.
+            AttendanceRewardTableDTO dto = AttendanceRewardTableDTO.FromCsv(response.Body);
 
             // rewards가 비었으면 경고를 남기고 SO의 값을 쓴다.
             if (dto == null || dto.rewards == null || dto.rewards.Count == 0)
@@ -143,9 +143,9 @@ public class AttendanceManager : SingletonBehaviour<AttendanceManager>
             // 받은 보상으로 표를 만들어 바꿔 쓴다. 규칙에 맞지 않으면 예외가 난다.
             _rewards = new AttendanceRewardTable(dto.rewards, ServerRewardSourceName);
         }
-        catch (Exception exception) when (exception is ArgumentException || exception is InvalidOperationException)
+        catch (InvalidOperationException exception)
         {
-            // JSON을 읽지 못했거나 표가 규칙에 맞지 않으면 경고를 남기고 SO의 값을 쓴다.
+            // CSV를 읽지 못했거나 표가 규칙에 맞지 않으면 경고를 남기고 SO의 값을 쓴다.
             Debug.LogWarning($"{name}: 서버가 보낸 출석 보상 표를 쓸 수 없습니다. {FallbackWarning}\n{exception.Message}");
             return;
         }
