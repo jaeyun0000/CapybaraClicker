@@ -33,8 +33,8 @@ public class CurrencyManager : SingletonBehaviour<CurrencyManager>
             return;
         }
 
-        // 그 계정의 칸에 저장하는 저장소를 만든다.
-        _repository = new PlayerPrefsCurrencyRepository(email);
+        // 로그인 화면에서 서버로부터 받아 둔 진행 데이터 저장소를 쓴다.
+        _repository = PlayerDataManager.Instance.CurrencyRepository;
 
         // 재화 종류마다 저장소에서 잔액을 불러와 배열에 넣는다.
         for (int i = 0; i < _balances.Length; i++)

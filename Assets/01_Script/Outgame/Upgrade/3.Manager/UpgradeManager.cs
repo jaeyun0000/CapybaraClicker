@@ -21,10 +21,10 @@ public class UpgradeManager : SingletonBehaviour<UpgradeManager>
         // 로그인한 계정의 이메일을 읽는다.
         string email = AccountManager.Instance != null ? AccountManager.Instance.Email : null;
 
-        // 로그인했으면 그 계정의 칸에 레벨을 읽고 쓸 저장소를 정한다.
+        // 로그인했으면 로그인 화면에서 서버로부터 받아 둔 진행 데이터 저장소를 쓴다.
         if (email != null)
         {
-            _repository = new PlayerPrefsUpgradeRepository(email);
+            _repository = PlayerDataManager.Instance.UpgradeRepository;
         }
 
         // 테이블이 연결되지 않았으면 업그레이드를 만들 수 없다.

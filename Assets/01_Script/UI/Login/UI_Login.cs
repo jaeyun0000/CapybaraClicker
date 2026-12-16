@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using TMPro;
 using UnityEngine;
@@ -139,6 +140,32 @@ public class UI_Login : MonoBehaviour
         string message = $"로그인 성공! {AccountManager.Instance.Email}";
         _messageText.text = message;
         Debug.Log(message);
+
+        // GameScene의 매니저들이 바로 읽을 수 있게, 씬을 열기 전에 진행 데이터를 서버에서 한 번에 받는다.
+        try
+        {
+            await PlayerDataManager.Instance.LoadAsync();
+        }
+        catch (InvalidOperationException exception)
+        {
+            // 받지 못하면 GameScene을 열지 않고 안내 글을 보여 주며 로그인 버튼을 다시 켠다.
+            Debug.LogWarning(exception.Message);
+            if (this == null)
+            {
+                return;
+            }
+
+            _isLoading = false;
+            _loginButton.interactable = true;
+            _messageText.text = "진행 데이터를 불러오지 못했습니다.";
+            return;
+        }
+
+        // 기다리는 사이 화면이 사라졌으면 더 하지 않는다.
+        if (this == null)
+        {
+            return;
+        }
 
         // 로딩 화면을 보이며 GameScene을 불러온다.
         StartCoroutine(LoadGameSceneRoutine());
