@@ -11,11 +11,18 @@ public static class ServerApi
 
     // GetAsync("/tables/attendance_reward")
     // GetAsync("/add?number1=1&number2=2")
-    public static async UniTask<ServerResponse> GetAsync(string path)
+    // GetAsync("/player", accessToken) → 로그인한 계정의 토큰을 함께 보낸다
+    public static async UniTask<ServerResponse> GetAsync(string path, string accessToken = null)
     {
         // 주소로 GET 요청을 만든다. using이 끝나면 요청이 잡고 있던 메모리를 돌려준다
         using (UnityWebRequest request = UnityWebRequest.Get(BaseUrl + path))
         {
+            // 토큰을 받았으면 누가 보낸 요청인지 알 수 있게 헤더에 담는다. 헤더는 보내기 전에 넣어야 하고, Bearer 뒤에 공백 한 칸을 둔다
+            if (!string.IsNullOrEmpty(accessToken))
+            {
+                request.SetRequestHeader("Authorization", "Bearer " + accessToken);
+            }
+
             try
             {
                 // 요청을 보내고 답이 올 때까지 기다린다. 그동안 게임은 멈추지 않는다
@@ -33,7 +40,8 @@ public static class ServerApi
     }
 
     // GetAsync("/add", parameters) → /add?number1=1&number2=2
-    public static UniTask<ServerResponse> GetAsync(string path, Dictionary<string, string> parameters)
+    public static UniTask<ServerResponse> GetAsync(
+        string path, Dictionary<string, string> parameters, string accessToken = null)
     {
         foreach (KeyValuePair<string, string> pair in parameters)
         {
@@ -45,15 +53,21 @@ public static class ServerApi
         }
 
         // 완성한 주소로 위의 GetAsync를 부른다
-        return GetAsync(path);
+        return GetAsync(path, accessToken);
     }
 
-    // JSON 본문을 실어 POST 요청을 보내고, 답이 오면 상태 코드와 본문을 돌려준다
-    public static async UniTask<ServerResponse> PostAsync(string path, string json)
+    // JSON 본문을 실어 POST 요청을 보내고, 답이 오면 상태 코드와 본문을 돌려준다. 토큰을 넘기면 헤더에 담는다
+    public static async UniTask<ServerResponse> PostAsync(string path, string json, string accessToken = null)
     {
         // 셋째 값은 본문이 JSON이라는 표시다
         using (UnityWebRequest request = UnityWebRequest.Post(BaseUrl + path, json, "application/json"))
         {
+            // 토큰을 받았으면 누가 보낸 요청인지 알 수 있게 헤더에 담는다. 헤더는 보내기 전에 넣어야 하고, Bearer 뒤에 공백 한 칸을 둔다
+            if (!string.IsNullOrEmpty(accessToken))
+            {
+                request.SetRequestHeader("Authorization", "Bearer " + accessToken);
+            }
+
             try
             {
                 // 요청을 보내고 답이 올 때까지 기다린다

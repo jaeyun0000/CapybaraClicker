@@ -18,11 +18,8 @@ public class UpgradeManager : SingletonBehaviour<UpgradeManager>
 
     protected override void OnAwake()
     {
-        // 로그인한 계정의 이메일을 읽는다.
-        string email = AccountManager.Instance != null ? AccountManager.Instance.Email : null;
-
         // 로그인했으면 로그인 화면에서 서버로부터 받아 둔 진행 데이터 저장소를 쓴다.
-        if (email != null)
+        if (AccountManager.Instance != null && AccountManager.Instance.IsLoggedIn)
         {
             _repository = PlayerDataManager.Instance.UpgradeRepository;
         }

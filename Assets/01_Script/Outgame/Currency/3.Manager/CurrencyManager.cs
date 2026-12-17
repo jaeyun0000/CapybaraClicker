@@ -17,11 +17,8 @@ public class CurrencyManager : SingletonBehaviour<CurrencyManager>
 
     protected override void OnAwake()
     {
-        // 로그인한 계정의 이메일을 읽는다.
-        string email = AccountManager.Instance != null ? AccountManager.Instance.Email : null;
-
         // 로그인하지 않았으면 0으로 채워 두고(씬이 바뀌기 전 UI가 값을 읽는다) 경고를 남긴 뒤 LoginScene을 연다.
-        if (email == null)
+        if (AccountManager.Instance == null || !AccountManager.Instance.IsLoggedIn)
         {
             for (int i = 0; i < _balances.Length; i++)
             {

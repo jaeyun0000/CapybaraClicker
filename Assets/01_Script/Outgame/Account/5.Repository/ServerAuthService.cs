@@ -47,7 +47,14 @@ public class ServerAuthService : IAuthService
             return new AuthResult(false, null);
         }
 
-        return new AuthResult(true, null);
+        // 응답에서 이메일과 토큰을 읽는다. 둘 중 하나라도 없으면 로그인 실패로 본다.
+        LoginResponse login = JsonUtility.FromJson<LoginResponse>(response.Body);
+        if (login == null || string.IsNullOrEmpty(login.email) || string.IsNullOrEmpty(login.access_token))
+        {
+            return new AuthResult(false, null);
+        }
+
+        return new AuthResult(true, null, login.email, login.access_token);
     }
 
     public void LogOut()

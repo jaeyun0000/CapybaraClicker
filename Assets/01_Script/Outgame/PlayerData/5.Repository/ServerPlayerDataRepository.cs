@@ -6,6 +6,7 @@ using Newtonsoft.Json;
 using UnityEngine;
 
 // 재화와 업그레이드 두 약속을 함께 구현해, 두 매니저가 진행 데이터 하나를 같이 읽고 쓰게 하는 저장소.
+// 요청마다 로그인한 계정의 토큰을 함께 보내, 서버가 그 계정의 데이터만 읽고 쓰게 한다.
 // 시작할 때 서버에서 한 번에 받아 두고(실패하면 몇 번 다시 시도), 바뀐 값은 서버의 /player에 통째로 보낸다.
 // 골드는 마지막 변경 3초 뒤에 보내되 계속 바뀌어도 10초는 넘기지 않고, 젬과 업그레이드는 바뀐 그 프레임에 바로 보낸다.
 public class ServerPlayerDataRepository : ICurrencyRepository, IUpgradeRepository
@@ -28,6 +29,9 @@ public class ServerPlayerDataRepository : ICurrencyRepository, IUpgradeRepositor
     // 들고 있는 진행 데이터.
     private PlayerData _data = new PlayerData();
 
+    // 로그인할 때 서버가 준 토큰. 서버는 이 토큰으로 누구의 데이터인지 찾는다.
+    private readonly string _accessToken;
+
     // 아직 서버에 보내지 않은 변경이 있는지.
     private bool _isDirty;
 
@@ -38,10 +42,16 @@ public class ServerPlayerDataRepository : ICurrencyRepository, IUpgradeRepositor
     // 요청을 보내고 답을 기다리는 중인지. 늦게 도착한 옛 데이터가 새 데이터를 덮지 않게 한 번에 하나만 보낸다.
     private bool _isSending;
 
+    public ServerPlayerDataRepository(string accessToken)
+    {
+        // 요청마다 보낼 토큰을 들고 있는다.
+        _accessToken = accessToken;
+    }
+
     public async UniTask LoadAsync(CancellationToken cancellationToken)
     {
         // 서버에 저장한 진행 데이터를 읽는다.
-        ServerResponse response = await ServerApi.GetAsync(PlayerPath);
+        ServerResponse response = await ServerApi.GetAsync(PlayerPath, _accessToken);
 
         // 서버에 닿지 못했거나(0) 서버 쪽 문제(500번대)면 기다렸다가 다시 시도한다. 400번대는 다시 해도 같으므로 하지 않는다.
         for (int retry = 1; retry <= MaxLoadRetries && !response.IsSuccess && (response.StatusCode == 0 || response.StatusCode >= 500); retry++)
@@ -56,7 +66,7 @@ public class ServerPlayerDataRepository : ICurrencyRepository, IUpgradeRepositor
                 break;
             }
 
-            response = await ServerApi.GetAsync(PlayerPath);
+            response = await ServerApi.GetAsync(PlayerPath, _accessToken);
         }
 
         // 끝내 불러오지 못하면 게임을 시작하지 않는다. 빈 데이터로 시작하면 다음 저장 때 서버의 데이터를 덮어쓴다.
@@ -185,7 +195,7 @@ public class ServerPlayerDataRepository : ICurrencyRepository, IUpgradeRepositor
 
             // 진행 데이터 전체를 JSON으로 바꿔 보낸다.
             string json = JsonConvert.SerializeObject(_data);
-            ServerResponse response = await ServerApi.PostAsync(PlayerPath, json);
+            ServerResponse response = await ServerApi.PostAsync(PlayerPath, json, _accessToken);
 
             // 실패하면 경고를 남기고, 3초 뒤 자동 저장이 다시 보내도록 변경으로 표시한다.
             if (!response.IsSuccess)

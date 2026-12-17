@@ -33,8 +33,11 @@ public class PlayerDataManager : SingletonBehaviour<PlayerDataManager>
 
     public async UniTask LoadAsync()
     {
+        // 로그인한 계정의 토큰으로 저장소를 만든다. 서버는 이 토큰의 주인 데이터만 돌려준다.
+        string token = AccountManager.Instance.AccessToken;
+        ServerPlayerDataRepository repository = new ServerPlayerDataRepository(token);
+
         // 데이터를 모두 읽은 뒤에야 저장소를 바꾼다. 몇 번 다시 시도해도 실패하면 예외가 그대로 올라간다.
-        ServerPlayerDataRepository repository = new ServerPlayerDataRepository();
         await repository.LoadAsync(destroyCancellationToken);
         _repository = repository;
 
