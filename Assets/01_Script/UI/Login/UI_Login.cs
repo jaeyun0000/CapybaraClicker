@@ -141,10 +141,10 @@ public class UI_Login : MonoBehaviour
         Debug.Log($"로그인 성공! {AccountManager.Instance.Email}");
         _messageText.text = LoadingDataMessage;
 
-        // GameScene의 매니저들이 바로 읽을 수 있게, 씬을 열기 전에 진행 데이터를 서버에서 한 번에 받는다.
+        // GameScene의 매니저들이 바로 읽을 수 있게, 씬을 열기 전에 진행 데이터와 업그레이드 기획 값을 서버에서 함께 받는다.
         try
         {
-            await PlayerDataManager.Instance.LoadAsync();
+            await new LoadGameDataUseCase().Execute();
         }
         catch (InvalidOperationException exception)
         {

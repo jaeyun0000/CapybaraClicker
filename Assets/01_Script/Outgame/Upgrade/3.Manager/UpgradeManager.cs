@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-// 업그레이드 기획 테이블과 로그인한 계정의 저장된 레벨로 종류마다 Upgrade를 만들어 들고, 레벨이 오르면 저장하고 이벤트로 알리며, 산 업그레이드로 파워를 계산하는 매니저.
+// 업그레이드 기획 테이블(로그인할 때 서버에서 받았으면 그 표, 아니면 SO)과 로그인한 계정의 저장된 레벨로 종류마다 Upgrade를 만들어 들고, 레벨이 오르면 저장하고 이벤트로 알리며, 산 업그레이드로 파워를 계산하는 매니저.
 public class UpgradeManager : SingletonBehaviour<UpgradeManager>
 {
     private const string LoginSceneName = "LoginScene";
@@ -24,46 +24,23 @@ public class UpgradeManager : SingletonBehaviour<UpgradeManager>
             _repository = PlayerDataManager.Instance.UpgradeRepository;
         }
 
-        // 테이블이 연결되지 않았으면 업그레이드를 만들 수 없다.
-        if (_specTable == null)
-        {
-            throw new InvalidOperationException($"{name}: UpgradeSpecTableSO가 연결되지 않았습니다.");
-        }
+        // 로그인할 때 서버에서 받아 검사까지 마친 표가 있으면 그 표를 쓴다.
+        IReadOnlyList<UpgradeSpec> specs = UpgradeSpecManager.Instance != null ? UpgradeSpecManager.Instance.Specs : null;
 
-        // 종류마다 테이블에 몇 번 나오는지 센다.
-        Dictionary<UpgradeType, int> counts = new Dictionary<UpgradeType, int>();
-        foreach (UpgradeSpec spec in _specTable.Specs)
+        // 서버 표가 없으면 SO의 표를 검사해 쓴다. 테이블이 연결되지 않았거나 틀리면 업그레이드를 만들 수 없다.
+        if (specs == null)
         {
-            counts.TryGetValue(spec.Type, out int count);
-            counts[spec.Type] = count + 1;
-        }
-
-        // 빠진 종류와 겹친 종류를 모은다.
-        List<string> missing = new List<string>();
-        List<string> duplicated = new List<string>();
-        foreach (UpgradeType type in Enum.GetValues(typeof(UpgradeType)))
-        {
-            counts.TryGetValue(type, out int count);
-            if (count == 0)
+            if (_specTable == null)
             {
-                missing.Add(type.ToString());
+                throw new InvalidOperationException($"{name}: UpgradeSpecTableSO가 연결되지 않았습니다.");
             }
-            else if (count > 1)
-            {
-                duplicated.Add($"{type}({count}번)");
-            }
-        }
 
-        // 다섯 종류가 한 번씩 있지 않으면 무엇이 문제인지 적어 알린다.
-        if (missing.Count > 0 || duplicated.Count > 0)
-        {
-            throw new InvalidOperationException(
-                $"{_specTable.name}: 업그레이드 종류마다 한 줄씩 있어야 합니다. " +
-                $"빠짐: [{string.Join(", ", missing)}], 겹침: [{string.Join(", ", duplicated)}]");
+            specs = _specTable.Specs;
+            UpgradeSpec.ValidateTable(specs, _specTable.name);
         }
 
         // 줄마다 저장된 레벨로 Upgrade를 만든다. 기획에서 최대 레벨을 줄였으면 최대 레벨에 맞추고, 로그인 전이면 0으로 둔다.
-        foreach (UpgradeSpec spec in _specTable.Specs)
+        foreach (UpgradeSpec spec in specs)
         {
             int level = _repository == null ? 0 : Mathf.Min(_repository.Load(spec.Type), spec.MaxLevel);
             _upgrades.Add(spec.Type, new Upgrade(spec, level));

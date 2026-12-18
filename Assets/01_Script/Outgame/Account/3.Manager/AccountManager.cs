@@ -22,8 +22,8 @@ public class AccountManager : SingletonBehaviour<AccountManager>
 
         DontDestroyOnLoad(gameObject);
 
-        // 인증 서비스를 만든다. 게임 서버를 거치지 않고 Supabase Auth에 바로 붙는다.
-        _authService = new SupabaseAuthService();
+        // 인증 서비스를 만든다. 게임 서버(FastAPI)를 거쳐 가입하고 로그인한다. 바로 붙으려면 SupabaseAuthService로 바꾼다.
+        _authService = new ServerAuthService();
     }
 
     public async UniTask<AuthResult> LogIn(Account account)

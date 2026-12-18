@@ -33,8 +33,9 @@ public class PlayerDataManager : SingletonBehaviour<PlayerDataManager>
 
     public async UniTask LoadAsync()
     {
-        // Supabase에 바로 붙는 저장소를 만든다. 로그인한 세션으로 요청하므로 RLS가 그 계정의 줄만 읽고 쓰게 한다.
-        IPlayerDataRepository repository = new SupabasePlayerDataRepository();
+        // 로그인한 계정의 토큰으로 게임 서버(FastAPI)를 거치는 저장소를 만든다. 바로 붙으려면 SupabasePlayerDataRepository로 바꾼다.
+        string token = AccountManager.Instance.AccessToken;
+        IPlayerDataRepository repository = new ServerPlayerDataRepository(token);
 
         // 데이터를 모두 읽은 뒤에야 저장소를 바꾼다. 몇 번 다시 시도해도 실패하면 예외가 그대로 올라간다.
         await repository.LoadAsync(destroyCancellationToken);
