@@ -1,10 +1,10 @@
 using Cysharp.Threading.Tasks;
 
-// 로그인 화면에서 진행 데이터를 서버에서 한 번에 받아 저장소를 만들고, 씬이 바뀌어도 남아 재화·업그레이드 매니저에 같은 저장소를 넘기는 싱글톤 클래스.
+// 로그인 화면에서 진행 데이터를 한 번에 받아 저장소를 만들고, 씬이 바뀌어도 남아 재화·업그레이드 매니저에 같은 저장소를 넘기는 싱글톤 클래스.
 // 앱이 뒤로 가거나 꺼질 때는 모아 둔 변경을 바로 보낸다.
 public class PlayerDataManager : SingletonBehaviour<PlayerDataManager>
 {
-    private ServerPlayerDataRepository _repository;
+    private IPlayerDataRepository _repository;
 
     // 두 매니저가 쓸 저장소. 타입만 다르고 같은 저장소다. 불러오기 전에는 null이다.
     public ICurrencyRepository CurrencyRepository => _repository;
@@ -33,9 +33,8 @@ public class PlayerDataManager : SingletonBehaviour<PlayerDataManager>
 
     public async UniTask LoadAsync()
     {
-        // 로그인한 계정의 토큰으로 저장소를 만든다. 서버는 이 토큰의 주인 데이터만 돌려준다.
-        string token = AccountManager.Instance.AccessToken;
-        ServerPlayerDataRepository repository = new ServerPlayerDataRepository(token);
+        // Supabase에 바로 붙는 저장소를 만든다. 로그인한 세션으로 요청하므로 RLS가 그 계정의 줄만 읽고 쓰게 한다.
+        IPlayerDataRepository repository = new SupabasePlayerDataRepository();
 
         // 데이터를 모두 읽은 뒤에야 저장소를 바꾼다. 몇 번 다시 시도해도 실패하면 예외가 그대로 올라간다.
         await repository.LoadAsync(destroyCancellationToken);

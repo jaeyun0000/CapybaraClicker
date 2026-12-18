@@ -1,0 +1,13 @@
+<!-- IL2CPP 빌드에서 Supabase 패키지와 표 모델이 잘려 나가지 않게 지킨다. Supabase는 리플렉션으로 열 이름을 읽는다. -->
+<linker>
+  <assembly fullname="Supabase" preserve="all" />
+  <assembly fullname="Supabase.Core" preserve="all" />
+  <assembly fullname="Supabase.Functions" preserve="all" />
+  <assembly fullname="Supabase.Gotrue" preserve="all" />
+  <assembly fullname="Supabase.Postgrest" preserve="all" />
+  <assembly fullname="Supabase.Realtime" preserve="all" />
+  <assembly fullname="Supabase.Storage" preserve="all" />
+  <assembly fullname="Assembly-CSharp">
+    <type fullname="PlayerDataRow" preserve="all" />
+  </assembly>
+</linker>
