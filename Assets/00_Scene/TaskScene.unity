@@ -119,6 +119,50 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
+--- !u!1 &75294484
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 75294486}
+  - component: {fileID: 75294485}
+  m_Layer: 0
+  m_Name: ServerClockTest
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &75294485
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 75294484}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3a51a5bc7e436274fa51ef8a175eb915, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ServerClockTest
+--- !u!4 &75294486
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 75294484}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &534317302
 GameObject:
   m_ObjectHideFlags: 0
@@ -372,7 +416,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8b193d596da5c3343920a314b42251a4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TaskTest2
-  Cube: {fileID: 0}
+  Cube: {fileID: 534317303}
 --- !u!4 &1570227346
 Transform:
   m_ObjectHideFlags: 0
@@ -490,3 +534,4 @@ SceneRoots:
   - {fileID: 1570227346}
   - {fileID: 1226253435}
   - {fileID: 1100300713}
+  - {fileID: 75294486}
